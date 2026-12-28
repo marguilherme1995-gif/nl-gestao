@@ -19,7 +19,7 @@ Centralizar a gestão administrativa, operacional e financeira da frota em uma a
 | Qualidade | ESLint 10.17.0 e eslint-config-next 16.5.3 com Core Web Vitals e TypeScript |
 | Ambiente local | Node.js 26.15.1, npm 11.21.3 e Git 2.56.1.windows.2 |
 | Dependências | package-lock.json no formato 3. 13 dependências diretas após a fase 2.2 |
-| Integrações previstas | GitHub sincronizado na fase 1.4. Clientes Supabase na fase 2.2. Modelagem PostgreSQL, Vercel e Microsoft Power BI ainda previstos |
+| Integrações previstas | GitHub sincronizado na fase 1.4. Clientes Supabase na fase 2.2. Modelagem PostgreSQL em revisão. Vercel e Microsoft Power BI ainda previstos |
 
 A rota `/` em `src/app/page.tsx` apresenta a N&L. O botão “Acessar painel” leva à visão geral em `/painel`. O layout raiz, os estilos globais e o ícone ficam em `src/app/`. A pasta `public/` contém cinco SVGs do modelo inicial. O README ainda aponta para `app/page.tsx` e descreve o modelo do Next.js.
 
@@ -148,6 +148,17 @@ A aprovação desta fase cobre o planejamento. Ao final da fase 2.1, a aplicaç�
 - Com a chave publicável e sem usuário, `GET /auth/v1/settings` retornou HTTP 200 e a estrutura de configurações públicas. A API de Auth está acessível. A descrição do esquema em `GET /rest/v1/` retornou HTTP 401, consistente com a [restrição da especificação OpenAPI](https://supabase.com/changelog/42949-breaking-change-removing-access-to-openapi-spec-via-the-anon-key). Não elevar privilégios para esse teste. Nenhuma resposta comprova autorização sobre tabelas, conexão SQL direta ou eficácia de RLS.
 - Oito casos de configuração inválida foram rejeitados. Lint, typecheck, build e npm audit passaram. A auditoria não apontou vulnerabilidades conhecidas. Sem sessão, `/`, `/painel` e `/painel/frota` retornaram HTTP 200 no build local, sem emissão de cookies.
 - Consultar [clientes SSR do Supabase](https://supabase.com/docs/guides/auth/server-side/nextjs), [cookies e cache](https://supabase.com/docs/guides/auth/server-side/advanced-guide) e [tipos de chave](https://supabase.com/docs/guides/getting-started/api-keys).
+
+
+### Fase 2.3.1 — Modelagem da fundação relacional
+
+**Somente proposta documental.** A fase 2.2 foi aprovada. Os clientes Supabase e o Proxy continuam sem autenticação funcional ou regras de acesso a dados reais. Não houve inspeção do banco remoto, criação de usuários ou geração e aplicação de migrações nesta fase.
+
+- [Modelagem e diagrama de entidade-relacionamento](docs/modelagem-banco.md) — identidade, escopos, separação dos esquemas, RLS, transações, proteção do último Administrador Geral e integração futura dos módulos.
+- [Dicionário de dados](docs/dicionario-dados.md) — chaves, tipos, vigências, referências entre entidades, restrições e índices candidatos.
+- [Plano de migrações](docs/plano-migracoes.md) — dependências, decisões de negócio, testes de concorrência, homologação e recuperação.
+
+Mantêm-se os cinco perfis e os limites aprovados na fase 2.1. A proposta separa conta, funcionário, cargo e atribuição de acesso. Antes da implementação, validar fronteiras entre unidades e obras, simultaneidade de vínculos e perfis, períodos de lançamento, suplentes, retenção e contratos da Data API. Gerar e aplicar migrações dependem de autorizações futuras.
 
 
 ### Pendências e riscos
