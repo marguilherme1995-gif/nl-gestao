@@ -2,7 +2,7 @@
 
 **N&L Locações de Máquinas Pesadas · versão 0.1.0 · diagnóstico de 28/12/2026**
 
-A documentação e a arquitetura de monólito modular foram aprovadas com ressalvas. As fases 1.1 a 1.3 abrangem a preparação técnica e o primeiro commit local. As próximas etapas aguardam autorização. Nenhum módulo de gestão está operacional.
+A documentação e a arquitetura de monólito modular foram aprovadas com ressalvas. As fases 1.1 a 1.6 abrangem a preparação técnica, o versionamento e a validação em ambiente limpo. As próximas etapas aguardam autorização. Nenhum módulo de gestão está operacional.
 
 ## Objetivo
 
@@ -23,7 +23,7 @@ Centralizar a gestão administrativa, operacional e financeira da frota em uma a
 
 A rota `/` em `src/app/page.tsx` apresenta a N&L. O botão “Acessar painel” ainda não possui ação. O layout raiz, os estilos globais e o ícone ficam em `src/app/`. A pasta `public/` contém cinco SVGs do modelo inicial. O README ainda aponta para `app/page.tsx` e descreve o modelo do Next.js.
 
-Os comandos disponíveis são `npm run dev` para desenvolvimento, `npm run lint` para análise estática, `npm run build` para compilação e `npm start` para executar uma compilação de produção.
+Os comandos disponíveis são `npm run dev` para desenvolvimento, `npm run lint` para análise estática, `npm run typecheck` para gerar e conferir os tipos, `npm run build` para compilação e `npm start` para executar uma compilação de produção.
 
 ### Fase 1.1 — Fundação técnica verificada em 28/12/2026
 
@@ -62,9 +62,37 @@ Na branch `main`, o Git resolveu as identidades de autoria e commit. Nessa revis
 
 O primeiro commit local na branch `main` inclui os 18 arquivos revisados, inclusive os cinco SVGs originais de `public/`. A revisão não identificou credenciais. As pastas `node_modules/` e `.next/` e o arquivo `next-env.d.ts` permanecem ignorados.
 
+### Fase 1.5 — Validação de instalação limpa
+
+Em 28/12/2026, duas cópias isoladas do commit `4eff811a4bef3bf2305d715f5f96126b703aa517` no Windows, com Node.js 26.15.1 e npm 11.21.3, aceitaram `npm ci` com avisos de compatibilidade. O SHA-256 do package-lock.json permaneceu igual ao original. O lint e o build de produção passaram na primeira cópia.
+
+Antes do primeiro build, o TypeScript falhou nas duas cópias com `TS2304: Cannot find name 'LayoutProps'` em `src/app/layout.tsx:20`. O Next.js gera os tipos das rotas localmente. A checagem passou após o build na primeira cópia e após `npx next typegen` na segunda, sem build. Em uma cópia limpa, use a sequência abaixo para verificar os tipos antes de compilar.
+
+```sh
+npm ci
+npm run lint
+npx next typegen
+npx tsc --noEmit --incremental false
+npm run build
+```
+
+A simulação `npm ci --strict-peer-deps --dry-run` falhou com `ERESOLVE` em eslint-plugin-import 2.32.0. O eslint-config-next 16.5.3 aceita ESLint a partir de 9, mas três plugins têm limites mais restritos. A instalação padrão emitiu avisos para os três. Nenhuma dependência foi alterada.
+
+### Fase 1.6 — Estabilização técnica em 28/12/2026
+
+Em uma cópia limpa no Windows com Node.js 26.15.1 e npm 11.21.3, os cinco comandos abaixo terminaram com código 0. O script `typecheck` reúne os dois comandos de tipos da fase 1.5. Use esta sequência nas próximas validações de instalação limpa.
+
+| Comando | Resultado |
+| --- | --- |
+| `npm ci` | 349 pacotes instalados, com avisos dos três plugins abaixo |
+| `npm run lint` | Sem erros ou avisos do lint |
+| `npm run typecheck` | Gerou os tipos e validou o TypeScript antes do primeiro build, partindo sem .next e next-env.d.ts |
+| `npm run build` | Compilou e pré-renderizou / e /_not-found |
+| `npm audit` | Nenhuma vulnerabilidade conhecida reportada na árvore instalada |
+
 ### Pendências e riscos
 
-- **Compatibilidade do ESLint (em aberto na fase 1.3).** Na simulação, o npm alertou que os plugins eslint-plugin-import 2.32.0, eslint-plugin-jsx-a11y 6.10.2 e eslint-plugin-react 7.37.5 do eslint-config-next declaram suporte até ESLint 9. O projeto já usava ESLint 10.17.0. O lint passou. Avaliar o alinhamento em revisão separada antes de exigir instalação com validação estrita de dependências pares. Não houve alteração nesses pacotes.
+- **Compatibilidade do ESLint.** As versões estáveis consultadas no npm coincidem com as instaladas. O eslint-config-next 16.5.3 aceita ESLint >=9, mas eslint-plugin-import 2.32.0 e eslint-plugin-jsx-a11y 6.10.2 aceitam até a linha 9 e eslint-plugin-react 7.37.5 aceita a linha 9 a partir de 9.7. Nenhum dos três declara suporte à linha 10. Manter o ESLint 10.17.0, pois a [manutenção oficial da linha 9 terminou em 06/08/2026](https://eslint.org/version-support/), inclusive para correções de segurança. A pendência não impede o fluxo padrão. Antes de ativar a instalação estrita, revisar as faixas publicadas, testar a resolução estrita e repetir as verificações acima. Alterações de versões dependem de aprovação.
 - **Qualidade.** Não há suíte de testes ou script de testes identificado. Planejar testes das regras de cálculo, permissões e fluxos críticos. Validar o build antes de publicar.
 - **Interface.** O layout declara inglês e metadados do Create Next App. O CSS define Arial no corpo apesar de o layout carregar Geist. Revisar idioma, metadados, ícone e fontes na fase visual.
 - **Dados privados.** O projeto habilita `cacheComponents` e `partialPrefetching`. Ao introduzir sessões, definir quais consultas podem ser reutilizadas e testar se contas com acessos diferentes recebem somente os dados permitidos.
