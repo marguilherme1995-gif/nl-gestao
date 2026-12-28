@@ -2,7 +2,7 @@
 
 **N&L Locações de Máquinas Pesadas · versão 0.1.0 · diagnóstico de 28/12/2026**
 
-A documentação e a arquitetura de monólito modular foram aprovadas com ressalvas. As fases 1.1 a 1.6 abrangem a preparação técnica, o versionamento e a validação em ambiente limpo. A fase 1.7 foi aprovada com o protótipo navegável e dados fictícios. A fase 2.1 documenta o planejamento de segurança. O desenvolvimento funcional aguarda autorização.
+A documentação e a arquitetura de monólito modular foram aprovadas com ressalvas. As fases 1.1 a 1.6 abrangem a preparação técnica, o versionamento e a validação em ambiente limpo. A fase 1.7 foi aprovada com o protótipo navegável e dados fictícios. A fase 2.1 documenta o planejamento de segurança aprovado e a fase 2.2 prepara a integração com Supabase. O desenvolvimento funcional aguarda autorização.
 
 ## Objetivo
 
@@ -18,8 +18,8 @@ Centralizar a gestão administrativa, operacional e financeira da frota em uma a
 | Tipos instalados | @types/node 26.6.12, @types/react 19.3.4 e @types/react-dom 19.3.0 |
 | Qualidade | ESLint 10.17.0 e eslint-config-next 16.5.3 com Core Web Vitals e TypeScript |
 | Ambiente local | Node.js 26.15.1, npm 11.21.3 e Git 2.56.1.windows.2 |
-| Dependências | package-lock.json no formato 3. As 11 dependências diretas instaladas coincidem com o arquivo de bloqueio |
-| Integrações previstas | GitHub sincronizado na fase 1.4. Supabase, PostgreSQL, Vercel e Microsoft Power BI ainda previstos |
+| Dependências | package-lock.json no formato 3. 13 dependências diretas após a fase 2.2 |
+| Integrações previstas | GitHub sincronizado na fase 1.4. Clientes Supabase na fase 2.2. Modelagem PostgreSQL, Vercel e Microsoft Power BI ainda previstos |
 
 A rota `/` em `src/app/page.tsx` apresenta a N&L. O botão “Acessar painel” leva à visão geral em `/painel`. O layout raiz, os estilos globais e o ícone ficam em `src/app/`. A pasta `public/` contém cinco SVGs do modelo inicial. O README ainda aponta para `app/page.tsx` e descreve o modelo do Next.js.
 
@@ -122,7 +122,32 @@ O Administrador Geral tem acesso integral aos módulos administrativos, operacio
 - TI e operação devem validar identificação individual, segundo fator para os demais perfis, método de MFA no campo, janela de reautenticação, recuperação assistida, duração das sessões, recursos e custos do plano, cobertura de logs e resposta à indisponibilidade.
 - Privacidade, jurídico e contabilidade devem validar finalidades, bases legais, prestadores, transferências, prazos por classe, descarte e responsáveis pela auditoria e resposta a incidentes.
 
-A aprovação desta fase cobre o planejamento. A aplicação continua demonstrativa. Não há configuração de Supabase, autenticação, tabelas, migrações ou políticas aplicadas. Os testes de segurança descritos são futuros.
+A aprovação desta fase cobre o planejamento. Ao final da fase 2.1, a aplicação era demonstrativa e não havia configuração de Supabase, autenticação, tabelas, migrações ou políticas aplicadas. Os testes de segurança descritos são futuros.
+
+
+### Fase 2.2 — Integração inicial com Supabase
+
+**Escopo.** Clientes e preparação de sessões para nl-gestao-dev, informado pelo proprietário como hospedado em São Paulo. O painel permanece público e fictício. Não há login, autorização efetiva, tabelas de negócio ou políticas RLS implementadas pela aplicação.
+
+#### Configuração local
+
+1. Usar Node.js 26.x e `npm ci`. Em uma cópia nova, criar `.env.local` na raiz a partir de [.env.example](.env.example) somente se o arquivo local ainda não existir.
+2. Preencher `NEXT_PUBLIC_SUPABASE_URL` com a URL HTTPS do projeto em supabase.co e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` com a chave publicável do mesmo projeto. O Next.js pode incorporar valores públicos aos arquivos do navegador no build. Nunca usar senhas ou chaves privilegiadas aqui.
+3. Confirmar a exclusão com `git check-ignore -v .env.local`. Somente o modelo fictício na raiz é exceção à regra para arquivos .env. Reiniciar o servidor e recompilar após mudanças nas variáveis.
+4. O carregamento de `next.config.ts` exige as duas variáveis inclusive para `npm run dev`, `npm run typecheck` e `npm run build`. A validação em `src/lib/supabase/env.ts` recusa valores ausentes, exemplos e formatos inesperados sem imprimir o conteúdo. Não verifica a validade remota. Domínios personalizados e a pilha Supabase local não estão previstos neste formato.
+
+#### Componentes e limites
+
+- Em `src/lib/supabase/`, `client.ts` cria o cliente do navegador sob demanda. `server.ts` cria um cliente por requisição para leitura em Server Components com `await cookies()`. Futuras ações de autenticação precisarão de adaptador capaz de escrever cookies e cabeçalhos.
+- `src/proxy.ts` aplica `src/lib/supabase/proxy.ts` a `/painel` e subrotas. O Proxy chama `getClaims()` e propaga eventuais cookies renovados à requisição e à resposta, incluindo opções e cabeçalhos de cache do SDK. Não redireciona visitantes nem concede permissões. Rever a cobertura para novas rotas privadas.
+- Antes de usar dados reais, validar renovação com sessão autenticada, revogação, MFA, RLS, autorização por operação e isolamento do cache conforme a fase 2.1.
+
+#### Resultados verificados
+
+- Instalados `@supabase/supabase-js` 2.121.0 e `@supabase/ssr` 0.12.7. O lockfile recebeu 14 entradas de pacotes, sem remoção ou alteração nas entradas anteriores. Permanecem os avisos de compatibilidade do ESLint.
+- Com a chave publicável e sem usuário, `GET /auth/v1/settings` retornou HTTP 200 e a estrutura de configurações públicas. A API de Auth está acessível. A descrição do esquema em `GET /rest/v1/` retornou HTTP 401, consistente com a [restrição da especificação OpenAPI](https://supabase.com/changelog/42949-breaking-change-removing-access-to-openapi-spec-via-the-anon-key). Não elevar privilégios para esse teste. Nenhuma resposta comprova autorização sobre tabelas, conexão SQL direta ou eficácia de RLS.
+- Oito casos de configuração inválida foram rejeitados. Lint, typecheck, build e npm audit passaram. A auditoria não apontou vulnerabilidades conhecidas. Sem sessão, `/`, `/painel` e `/painel/frota` retornaram HTTP 200 no build local, sem emissão de cookies.
+- Consultar [clientes SSR do Supabase](https://supabase.com/docs/guides/auth/server-side/nextjs), [cookies e cache](https://supabase.com/docs/guides/auth/server-side/advanced-guide) e [tipos de chave](https://supabase.com/docs/guides/getting-started/api-keys).
 
 
 ### Pendências e riscos
