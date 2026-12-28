@@ -2,7 +2,7 @@
 
 **N&L Locações de Máquinas Pesadas · versão 0.1.0 · diagnóstico de 28/12/2026**
 
-A documentação e a arquitetura de monólito modular foram aprovadas com ressalvas. As fases 1.1 a 1.6 abrangem a preparação técnica, o versionamento e a validação em ambiente limpo. As próximas etapas aguardam autorização. Nenhum módulo de gestão está operacional.
+A documentação e a arquitetura de monólito modular foram aprovadas com ressalvas. As fases 1.1 a 1.6 abrangem a preparação técnica, o versionamento e a validação em ambiente limpo. A fase 1.7 apresenta um protótipo navegável com dados fictícios. O desenvolvimento funcional aguarda autorização.
 
 ## Objetivo
 
@@ -21,7 +21,7 @@ Centralizar a gestão administrativa, operacional e financeira da frota em uma a
 | Dependências | package-lock.json no formato 3. As 11 dependências diretas instaladas coincidem com o arquivo de bloqueio |
 | Integrações previstas | Supabase, PostgreSQL, GitHub, Vercel e Microsoft Power BI sem integração identificada nos arquivos do projeto |
 
-A rota `/` em `src/app/page.tsx` apresenta a N&L. O botão “Acessar painel” ainda não possui ação. O layout raiz, os estilos globais e o ícone ficam em `src/app/`. A pasta `public/` contém cinco SVGs do modelo inicial. O README ainda aponta para `app/page.tsx` e descreve o modelo do Next.js.
+A rota `/` em `src/app/page.tsx` apresenta a N&L. O botão “Acessar painel” leva à visão geral em `/painel`. O layout raiz, os estilos globais e o ícone ficam em `src/app/`. A pasta `public/` contém cinco SVGs do modelo inicial. O README ainda aponta para `app/page.tsx` e descreve o modelo do Next.js.
 
 Os comandos disponíveis são `npm run dev` para desenvolvimento, `npm run lint` para análise estática, `npm run typecheck` para gerar e conferir os tipos, `npm run build` para compilação e `npm start` para executar uma compilação de produção.
 
@@ -90,11 +90,20 @@ Em uma cópia limpa no Windows com Node.js 26.15.1 e npm 11.21.3, os cinco coman
 | `npm run build` | Compilou e pré-renderizou / e /_not-found |
 | `npm audit` | Nenhuma vulnerabilidade conhecida reportada na árvore instalada |
 
+### Fase 1.7 — Identidade visual e estrutura administrativa
+
+A entrada usa uma identificação tipográfica provisória e uma ilustração SVG local. O painel abre no tema claro e permite escolher o escuro. A chave `nl-theme` no armazenamento local guarda a preferência. Com armazenamento bloqueado, a troca vale para a página atual. O idioma é pt-BR e a fonte é Geist. As variáveis de cores e medidas ficam em `src/app/globals.css`.
+
+- **Navegação.** O layout em `src/app/painel/` usa os componentes de `src/components/admin/`. A barra lateral pode ser recolhida. Abaixo de 1024 px, o menu abre em uma janela de diálogo. Oito rotas provisórias sob `/painel/` usam os segmentos `frota`, `operacoes`, `manutencoes`, `locacoes`, `financeiro`, `documentos`, `indicadores` e `configuracoes`.
+- **Demonstração.** Os exemplos em `src/modules/indicadores/demo.ts` incluem 24 máquinas e 12 meses de valores fictícios. Os cartões e a composição da frota usam o conjunto completo. O filtro e a paginação afetam somente a tabela. A seleção de 3, 6 ou 12 meses muda o gráfico e mantém os totais do mês de referência. A diferença entre receitas e despesas é ilustrativa.
+- **Limites.** A indicação de sessão demonstrativa não concede acesso nem representa autenticação. Não há Supabase, persistência de registros ou movimentações reais.
+- **Validação.** Lint, typecheck e build passaram. No Chrome em modo headless, o painel foi verificado em 360, 768, 1280 e 1920 px, nos dois temas, sem transbordamento horizontal da página. Foram exercitados o acesso, as nove rotas, o menu móvel, o recolhimento da barra lateral, a preferência após recarga, o filtro, a paginação e a troca de período. Não houve teste em dispositivos físicos ou outros navegadores.
+
 ### Pendências e riscos
 
 - **Compatibilidade do ESLint.** As versões estáveis consultadas no npm coincidem com as instaladas. O eslint-config-next 16.5.3 aceita ESLint >=9, mas eslint-plugin-import 2.32.0 e eslint-plugin-jsx-a11y 6.10.2 aceitam até a linha 9 e eslint-plugin-react 7.37.5 aceita a linha 9 a partir de 9.7. Nenhum dos três declara suporte à linha 10. Manter o ESLint 10.17.0, pois a [manutenção oficial da linha 9 terminou em 06/08/2026](https://eslint.org/version-support/), inclusive para correções de segurança. A pendência não impede o fluxo padrão. Antes de ativar a instalação estrita, revisar as faixas publicadas, testar a resolução estrita e repetir as verificações acima. Alterações de versões dependem de aprovação.
 - **Qualidade.** Não há suíte de testes ou script de testes identificado. Planejar testes das regras de cálculo, permissões e fluxos críticos. Validar o build antes de publicar.
-- **Interface.** O layout declara inglês e metadados do Create Next App. O CSS define Arial no corpo apesar de o layout carregar Geist. Revisar idioma, metadados, ícone e fontes na fase visual.
+- **Identidade.** O favicon do modelo inicial e a identificação tipográfica provisória aguardam a identidade oficial.
 - **Dados privados.** O projeto habilita `cacheComponents` e `partialPrefetching`. Ao introduzir sessões, definir quais consultas podem ser reutilizadas e testar se contas com acessos diferentes recebem somente os dados permitidos.
 
 ## Arquitetura proposta
