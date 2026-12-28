@@ -103,19 +103,23 @@ A entrada usa uma identificação tipográfica provisória e uma ilustração SV
 
 **Aprovado pelo proprietário.** Cada funcionário terá conta individual. Operadores poderão lançar pelo celular e acessar exclusivamente as informações autorizadas das máquinas vinculadas a eles, sem acesso financeiro. Encarregados poderão lançar dentro do próprio escopo. A empresa poderá futuramente centralizar o lançamento no encarregado sem reconstruir o sistema. Preservar autoria dos fatos e das correções.
 
+**Complemento aprovado — Administrador Geral.** Os cinco perfis iniciais são Administrador Geral (`super_admin`), Administrador (`admin`), Financeiro (`financeiro`), Encarregado (`encarregado`) e Operador (`operador`). Cargo e perfil são independentes. A primeira atribuição será destinada ao responsável indicado pelo proprietário, com identidade verificada fora do repositório. Nenhum nome ou e-mail fixo define privilégios.
+
+O Administrador Geral tem acesso integral aos módulos administrativos, operacionais e financeiros, à auditoria e à exportação. Gerencia contas, permissões, privilégios administrativos, configurações e os três modos operacionais. Pode corrigir preservando o histórico. MFA é obrigatório para esse perfil, assim como reautenticação em ações críticas, proteção do último titular ativo e auditoria protegida das alterações de acesso. Nenhum perfil pode apagar a trilha arbitrariamente. A autoridade é da aplicação, sem chave `service_role` ou privilégios diretos de banco.
+
 **Proposto para validação.** Integrar Supabase Auth e PostgreSQL ao monólito modular. Combinar perfis, permissões configuráveis, vigência de vínculos e escopo por obra. Negar por padrão no servidor e no banco. Separar o operador responsável pelo fato do usuário que lançou, corrigiu ou aprovou. Reavaliar o painel demonstrativo antes de introduzir dados privados.
 
 | Documento | Conteúdo para decisão |
 | --- | --- |
 | [Arquitetura de acesso](docs/arquitetura-acesso.md) | Contas, MFA, revogação, RLS, cache e modos descentralizado, centralizado e híbrido |
-| [Matriz de permissões](docs/matriz-permissoes.md) | Quatro perfis, concessões adicionais, separação de funções e 22 cenários de aceitação |
+| [Matriz de permissões](docs/matriz-permissoes.md) | Cinco perfis, concessões adicionais, separação de funções e 32 cenários de aceitação |
 | [Arquitetura de auditoria](docs/arquitetura-auditoria.md) | Autoria, histórico de versões, captura de acessos e negativas, proteção e retenção |
 
 **Decisões pendentes antes da implementação**
 
 - Proprietário e operação devem validar escopos por obra e unidade, vínculos simultâneos, distribuição dos lançamentos por tipo, contingências, prazos de fechamento e tratamento de troca de medidor.
-- Direção e financeiro devem validar os limites administrativos, quem concede e revisa privilégios e quem aprova correções, estornos e reaberturas, inclusive na ausência do titular.
-- TI e operação devem validar identificação individual, segundo fator no campo, recuperação assistida, duração das sessões, recursos e custos do plano, cobertura de logs e resposta à indisponibilidade.
+- Direção e financeiro devem validar os limites do administrador comum, revisores independentes, sucessão, recuperação do último titular e aprovações de correções, estornos e reaberturas.
+- TI e operação devem validar identificação individual, segundo fator para os demais perfis, método de MFA no campo, janela de reautenticação, recuperação assistida, duração das sessões, recursos e custos do plano, cobertura de logs e resposta à indisponibilidade.
 - Privacidade, jurídico e contabilidade devem validar finalidades, bases legais, prestadores, transferências, prazos por classe, descarte e responsáveis pela auditoria e resposta a incidentes.
 
 A aprovação desta fase cobre o planejamento. A aplicação continua demonstrativa. Não há configuração de Supabase, autenticação, tabelas, migrações ou políticas aplicadas. Os testes de segurança descritos são futuros.

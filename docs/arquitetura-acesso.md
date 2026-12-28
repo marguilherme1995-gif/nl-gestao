@@ -6,7 +6,33 @@
 
 Cada funcionário terá uma conta individual. O operador poderá lançar pelo celular e consultar somente informações autorizadas das máquinas vinculadas a ele. O acesso financeiro do operador é proibido. O encarregado poderá lançar dentro do próprio escopo. A empresa poderá centralizar os lançamentos no futuro sem reconstruir o sistema. A autoria original e a das correções serão preservadas.
 
-Os mecanismos, prazos, perfis detalhados e regras de transição abaixo são **propostas para validação**.
+## Administrador Geral — requisitos aprovados
+
+Os cinco perfis iniciais são Administrador Geral (`super_admin`), Administrador (`admin`), Financeiro (`financeiro`), Encarregado (`encarregado`) e Operador (`operador`). O cargo profissional é um atributo cadastral independente. Um encarregado administrativo pode ser Administrador Geral. A designação inicial cabe ao responsável indicado pelo proprietário em registro privado, sem publicar sua identidade. Mudanças de cargo, nome ou e-mail nunca promovem nem rebaixam contas.
+
+O Administrador Geral tem autoridade máxima em toda a N&L. Pode operar todos os módulos, inclusive financeiro, gerir usuários, permissões, privilégios administrativos e configurações gerais, definir os três modos operacionais, consultar toda a auditoria, exportar dados e corrigir por revisão com histórico. Deve usar MFA e reautenticar-se para ações críticas. Nem esse perfil pode adulterar evidências, dispensar controles obrigatórios ou deixar a empresa sem sucessor habilitado por decisão administrativa.
+
+O perfil pertence à aplicação. Suas requisições usam identidade individual e políticas RLS explícitas, com alcance de empresa. Não recebe a chave `service_role`, acesso ao console, privilégios de proprietário do PostgreSQL ou dispensa de RLS. As [chaves privilegiadas do Supabase](https://supabase.com/docs/guides/api/api-keys) podem ignorar RLS. Isolar qualquer operação técnica indispensável do Auth em serviço restrito, com autorização prévia e registro do autor humano.
+
+## Provisionamento e continuidade propostos
+
+### Primeira conta
+
+1. Antes de receber dados reais, o proprietário confirma por canal independente a pessoa designada. Um segundo responsável verifica a autorização e a identidade. Manter evidência mínima em local restrito fora do Git. Nenhuma senha, código, identificação pessoal ou chave integra exemplos, configuração versionada ou carga inicial.
+2. Em procedimento administrativo restrito, enviar convite individual, temporário e de uso único. Verificar o contato e associar a conta confirmada ao funcionário pelo identificador imutável do Auth. Até a ativação, restringir o acesso ao cadastro e à validação do fator. Nem o primeiro cadastro público nem a correspondência de nome ou e-mail têm efeito sobre o perfil.
+3. Exigir MFA cadastrado e comprovado pelo titular. Vincular a autorização de uso único à empresa, conta verificada, finalidade e validade. Sob bloqueio transacional por empresa, conferir que o provisionamento nunca foi concluído, que não há titular anterior e que a autorização está válida. Registrar atribuição, consumo da autorização, encerramento permanente da inicialização e evento protegido na mesma transação. Falha em qualquer etapa impede a concessão.
+4. Desabilitar a via temporária, invalidar convites restantes e exigir nova sessão com MFA. Conferir o evento e o alcance concedido e notificar o proprietário. Recusar repetições, inclusive após inativação, incidente ou restauração. Reconciliar o estado com a evidência independente antes de reabrir um ambiente restaurado.
+
+### Autoridade, reautenticação e sucessão
+
+- **Concessões.** Após a inicialização, somente um Administrador Geral ativo pode conceder ou retirar privilégios administrativos. Proibir alteração do próprio perfil, promoção por exceção, mudança indireta do catálogo ou redefinição de fatores de conta superior pelo administrador comum. Restringir a escrita de atribuições ao fluxo autorizado. Invalidar sessões e versões de acesso afetadas, inclusive ao promover, e exigir novo login. Negar operações se faltar a trilha protegida.
+- **Confirmação da ação.** Exigir nova prova de identidade e segundo fator para concessões e revogações, alterações de conta privilegiada, troca de fator, modos e configurações críticas, exportações, correções efetivas, estornos e aprovações. AAL2 isolado não comprova intenção recente. Propor comprovante de uso único, válido por até cinco minutos, vinculado a sessão, ação, alvo e parâmetros. Validar no servidor e na operação protegida do banco. Alteração dos dados ou expiração exige novo desafio. Ver [orientação da OWASP sobre reautenticação](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html).
+- **Revisão independente.** Propor que um administrador delegado ou responsável formalizado encaminhe o pedido e que o Administrador Geral decida sobre terceiros. O solicitante não ganha poder de concessão. Se o titular iniciou a mudança e não há outro titular independente, exigir confirmação externa documentada do proprietário ou suplente autorizado distinto antes da execução pelo titular. Sem separação possível, manter o pedido bloqueado. Esse fluxo não autoriza promoção própria.
+- **Último titular.** Contar apenas contas ativas, verificadas, vinculadas a funcionário ativo, com MFA válido e atribuição geral vigente. Convites pendentes não contam. Propor atribuição geral sem expiração automática. Serializar por empresa todas as mudanças que afetem essa condição. Recalcular o conjunto resultante antes de confirmar qualquer exclusão, rebaixamento, suspensão, desvinculação, remoção de fator ou alteração em lote. Negar resultado vazio, inclusive em pedidos simultâneos. Para substituição, primeiro ativar o sucessor e testar seu acesso. Depois retirar a atribuição anterior, preservando o histórico.
+- **Incidente ou perda do último fator.** Revogar sessões comprometidas imediatamente. O bloqueio de segurança não deve aguardar sucessão. Conservar a atribuição para investigação, suspender seu uso e acionar recuperação assistida, sem reabrir a inicialização. Exigir autorização institucional e verificação independente por duas pessoas, restauração controlada do fator ou sucessão formal, revogação de acessos anteriores, novo MFA e revisão da trilha. Nenhuma conta compartilhada de emergência.
+- **Limite técnico.** Uma transação de negócio não abrange ações independentes no Auth ou console. Restringir essas vias aos responsáveis de infraestrutura, antecipar o bloqueio local, reconciliar estados e alertar sobre divergência ou ausência de titular utilizável. Testar também remoção de fator pelo próprio provedor. Não reconhecer privilégios com sessão antiga durante a reconciliação.
+
+Salvo os requisitos expressamente aprovados acima, os mecanismos, prazos e regras de transição são **propostas para validação**.
 
 ## Da identidade até o registro
 
@@ -48,7 +74,7 @@ O controle por perfil (RBAC) define as ações candidatas. Vínculo, escopo, tem
 | Centralizado | Consulta a parte autorizada e solicita correção | Registra pelos executores habilitados na obra |
 | Híbrido | Lança os tipos liberados para sua obra | Lança os tipos reservados e cobre exceções justificadas |
 
-Começar com lançamento direto e validar a distribuição por obra e tipo antes da ativação. No híbrido, classificar cada tipo como direto ou reservado. Exemplo fictício com horímetro direto e abastecimento reservado. Uma regra ausente bloqueia o lançamento. Mudar o modo exige nova versão aprovada e auditada. Preservar a versão antiga nos fatos registrados. Nunca transferir autoria. Uma solicitação de correção não permite contornar o modo.
+Começar com lançamento direto e validar a distribuição por obra e tipo antes da ativação. No híbrido, classificar cada tipo como direto ou reservado. Exemplo fictício com horímetro direto e abastecimento reservado. Uma regra ausente bloqueia o lançamento. O Administrador Geral configura os modos. Mudar o modo exige nova versão aprovada e auditada. Preservar a versão antiga nos fatos registrados. Nunca transferir autoria. Uma solicitação de correção não permite contornar o modo.
 
 ## PostgreSQL e RLS
 
@@ -61,7 +87,7 @@ Começar com lançamento direto e validar a distribuição por obra e tipo antes
 
 ## Ciclo da conta e MFA
 
-- **Entrada.** Convite individual para contato verificado e cadastro público fechado. Ativar após conferência do funcionário, aprovação do perfil e escopo e cadastro do segundo fator. Limitar tentativas e evitar revelar contas existentes. Propor senha individual e aplicativo autenticador TOTP para todos, com piloto de usabilidade no campo.
+- **Entrada.** Convite individual para contato verificado e cadastro público fechado. Ativar após conferência do funcionário, aprovação do perfil e escopo e cadastro do segundo fator. Limitar tentativas e evitar revelar contas existentes. MFA obrigatório para o Administrador Geral. Propor senha individual e aplicativo autenticador TOTP para todos, com piloto de usabilidade no campo.
 - **Segundo fator.** Exigir nível AAL2 no servidor e banco para dados de negócio. Antes disso, permitir apenas concluir a autenticação, recuperar o acesso ou sair. Exigir verificação recente para mudanças de perfil, fatores, exportações e aprovações críticas. Validar janela e dispositivos alternativos com a empresa.
 - **Recuperação.** Resposta genérica, link de uso único com validade limitada e retorno previamente autorizado. Trocar a senha não remove o MFA. Perda do fator exige verificação independente, aprovação por outra pessoa autorizada, bloqueio temporário, revogação global, novo cadastro de fator e aviso ao titular. Registrar o processo sem guardar códigos.
 - **Sessões.** Propor 30 minutos de inatividade e 12 horas de duração absoluta para o piloto. Verificar recursos e custos do plano antes de definir o mecanismo. Diferenciar saída do dispositivo e revogação global. Registrar sessões autorizadas após autenticação completa e verificar a sessão, por identificador verificado e versão de acesso, em cada decisão no banco. Impedir que uma sessão antiga se registre novamente sem nova autenticação.
@@ -74,7 +100,7 @@ O projeto habilita `cacheComponents` e `partialPrefetching`. A tela demonstrativ
 - Compartilhar apenas conteúdo público estático. Para sessões e dados privados, evitar cache compartilhado e pré-carregamento sensível. Usar respostas privadas sem armazenamento, preservar cabeçalhos de renovação e testar CDN e navegador com duas contas. Nunca guardar respostas com cookies de sessão em cache público.
 - Proteger cookies de sessão com transporte seguro, política de mesmo site e acesso restrito ao servidor quando compatível com o fluxo escolhido. Validar origem e proteção contra requisições forjadas nas mutações. Não gravar tokens em logs nem em preferências locais. A chave de tema não participa da autorização.
 - Na saída, troca de conta ou perda de autorização, limpar estado privado, encerrar assinaturas e revalidar ao retornar à aba ou pelo histórico. Sem gravação offline no piloto. Informações já visualizadas ou baixadas não podem ser recolhidas por revogação.
-- Desconfiar de papéis enviados pelo cliente ou de metadados editáveis pelo usuário. Revalidar permissões no banco, exigir dupla aprovação para mudanças críticas e impedir autoatribuição. Isolar credenciais de integrações e do futuro Power BI com leitura mínima e sem acesso aos dados brutos de auditoria.
+- Desconfiar de papéis enviados pelo cliente ou de metadados editáveis pelo usuário. Revalidar permissões no banco, exigir revisão independente para mudanças críticas e impedir autoatribuição. Isolar credenciais de integrações e do futuro Power BI com leitura mínima e sem acesso aos dados brutos de auditoria.
 
 ## Referências técnicas
 
