@@ -1,0 +1,126 @@
+# N&L — Sistema Integrado de Gestão
+
+**N&L Locações de Máquinas Pesadas · versão 0.1.0 · diagnóstico de 28/12/2026**
+
+A documentação e a arquitetura de monólito modular foram aprovadas com ressalvas. As fases 1.1 a 1.3 abrangem a preparação técnica e o primeiro commit local. As próximas etapas aguardam autorização. Nenhum módulo de gestão está operacional.
+
+## Objetivo
+
+Centralizar a gestão administrativa, operacional e financeira da frota em uma aplicação web responsiva. A equipe deverá conseguir acompanhar onde cada máquina trabalha, quantas horas operou, quanto consumiu, quando precisa de manutenção e qual resultado financeiro gerou no período. Cada indicador deverá permitir identificar os registros de origem.
+
+## Ponto de partida
+
+| Área | Situação observada |
+| --- | --- |
+| Aplicação | Next.js 16.5.3 com App Router, React e React DOM 19.3.1 |
+| Estilos | Tailwind CSS e @tailwindcss/turbopack 4.3.3, carregamento de CSS configurado em next.config.ts |
+| Linguagem | TypeScript 5.9.3, modo estrito, alvo ES2017, alias @/* para src/* |
+| Tipos instalados | @types/node 26.6.12, @types/react 19.3.4 e @types/react-dom 19.3.0 |
+| Qualidade | ESLint 10.17.0 e eslint-config-next 16.5.3 com Core Web Vitals e TypeScript |
+| Ambiente local | Node.js 26.15.1, npm 11.21.3 e Git 2.56.1.windows.2 |
+| Dependências | package-lock.json no formato 3. As 11 dependências diretas instaladas coincidem com o arquivo de bloqueio |
+| Integrações previstas | Supabase, PostgreSQL, GitHub, Vercel e Microsoft Power BI sem integração identificada nos arquivos do projeto |
+
+A rota `/` em `src/app/page.tsx` apresenta a N&L. O botão “Acessar painel” ainda não possui ação. O layout raiz, os estilos globais e o ícone ficam em `src/app/`. A pasta `public/` contém cinco SVGs do modelo inicial. O README ainda aponta para `app/page.tsx` e descreve o modelo do Next.js.
+
+Os comandos disponíveis são `npm run dev` para desenvolvimento, `npm run lint` para análise estática, `npm run build` para compilação e `npm start` para executar uma compilação de produção.
+
+### Fase 1.1 — Fundação técnica verificada em 28/12/2026
+
+O Git não identificou repositório no projeto ou nos diretórios superiores até a raiz de C:. Foi criado um repositório local em `main`, sem commits, arquivos preparados ou remotos. Naquela etapa, os 18 arquivos ainda estavam sem rastreamento.
+
+O `.gitignore` cobre ambientes, dependências, saídas de compilação, logs e nomes comuns de chaves e credenciais. O comando `git check-ignore` confirmou os 27 caminhos de teste. Uma busca simples por padrões de segredos nos arquivos candidatos não encontrou ocorrências. Revisar o conteúdo antes do primeiro commit, pois regras por nome não detectam segredos em arquivos de código.
+
+| Verificação local | Resultado |
+| --- | --- |
+| `npm run lint` | Passou, saída 0 |
+| `tsc --noEmit --incremental false` (binário local) | Passou, saída 0 |
+| `npm run build` | Passou, saída 0. Turbopack pré-renderizou as rotas / e /_not-found |
+
+O build atualizou `.next/` e `next-env.d.ts`, ambos ignorados. Não houve deploy, testes de navegador ou auditoria de vulnerabilidades.
+
+O Node.js 26.15.1 atende às faixas declaradas pelo Next.js 16.5.3 (`>=20.9.0`), npm 11.21.3 (`^20.17.0 || >=22.9.0`) e ESLint 10.17.0 (`^20.19.0 || ^22.13.0 || >=24`). As tipagens @types/node 20.19.43 descrevem APIs da linha 20 e podem omitir recursos da linha 26. A divergência não impediu as verificações atuais.
+
+Na fase 1.1 foi proposto adotar Node.js 26.x em desenvolvimento e hospedagem, declarar a faixa em `engines.node` e alinhar @types/node à linha 26. A linha 26 consta como [LTS no Node.js](https://nodejs.org/en/about/previous-releases) e é [suportada pela Vercel](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions). Nenhuma versão foi alterada.
+
+### Fase 1.2 — Padronização e revisão pré-commit
+
+Node.js 26.15.1 LTS (Lithium) e npm 11.21.3 permaneceram instalados. A faixa `26.x` foi declarada em `engines.node` no package.json e na entrada raiz do package-lock.json. O campo informa a versão esperada, sem instalar uma versão do Node.
+
+A consulta ao npm identificou @types/node 26.6.12 para TypeScript a partir de 5.6, compatível com o compilador 5.9.3. Todas as versões consultadas da linha 26 exigem undici-types da linha 8. A versão 26.6.12 exige ~8.9.0. Com autorização, @types/node passou de 20.19.43 para 26.6.12 (faixa ^26.6.12) e undici-types de 6.21.0 para 8.9.0. A comparação SHA-256 das demais entradas de pacotes no lockfile confirmou que ficaram intactas. Os resultados abaixo foram verificados após a instalação.
+
+| Verificação na árvore atual | Resultado |
+| --- | --- |
+| `npm audit` | 434 dependências, zero ocorrências informativas, baixas, moderadas, altas ou críticas |
+| `npm run lint` | Saída 0 |
+| `npx tsc --noEmit --incremental false` | Saída 0 |
+| `npm run build` | Saída 0, rotas estáticas / e /_not-found |
+
+Na branch `main`, o Git resolveu as identidades de autoria e commit. Nessa revisão ainda não havia commits, arquivos preparados ou remotos. A revisão dos 18 candidatos incluiu busca por padrões de credenciais e dados pessoais, estrutura do ícone, SVGs e origens dos pacotes. Nenhum indício de segredo foi encontrado. Os cinco SVGs em public não têm referências na aplicação atual. O README do modelo precisa de revisão futura. Repetir as verificações após qualquer mudança na árvore de pacotes.
+
+### Fase 1.3 — Versionamento inicial
+
+O primeiro commit local na branch `main` inclui os 18 arquivos revisados, inclusive os cinco SVGs originais de `public/`. A revisão não identificou credenciais. As pastas `node_modules/` e `.next/` e o arquivo `next-env.d.ts` permanecem ignorados.
+
+### Pendências e riscos
+
+- **Compatibilidade do ESLint (em aberto na fase 1.3).** Na simulação, o npm alertou que os plugins eslint-plugin-import 2.32.0, eslint-plugin-jsx-a11y 6.10.2 e eslint-plugin-react 7.37.5 do eslint-config-next declaram suporte até ESLint 9. O projeto já usava ESLint 10.17.0. O lint passou. Avaliar o alinhamento em revisão separada antes de exigir instalação com validação estrita de dependências pares. Não houve alteração nesses pacotes.
+- **Qualidade.** Não há suíte de testes ou script de testes identificado. Planejar testes das regras de cálculo, permissões e fluxos críticos. Validar o build antes de publicar.
+- **Interface.** O layout declara inglês e metadados do Create Next App. O CSS define Arial no corpo apesar de o layout carregar Geist. Revisar idioma, metadados, ícone e fontes na fase visual.
+- **Dados privados.** O projeto habilita `cacheComponents` e `partialPrefetching`. Ao introduzir sessões, definir quais consultas podem ser reutilizadas e testar se contas com acessos diferentes recebem somente os dados permitidos.
+
+## Arquitetura proposta
+
+Começar com um **monólito modular**. Uma aplicação Next.js reúne interface e operações de servidor, com regras separadas por área da empresa. Assim é possível desenvolver e publicar uma única aplicação, mantendo os cálculos de cada área independentes das telas.
+
+Estrutura futura, a criar conforme a necessidade de cada entrega.
+
+```text
+src/
+  app/                    rotas, layouts e composição das telas
+    (publico)/            acesso e páginas públicas
+    (gestao)/             painel e rotas internas
+  modules/
+    frota/                máquinas e horímetros
+    operacoes/            operadores, abastecimentos e manutenção
+    locacoes/             clientes, obras e contratos
+    financeiro/           títulos, pagamentos, recebimentos e caixa
+    indicadores/          painel e rentabilidade
+    documentos/           arquivos e vínculos
+    acesso/               perfis e permissões
+    auditoria/            consulta do histórico
+  components/ui/          componentes visuais compartilhados
+  lib/                    utilitários e clientes de infraestrutura
+supabase/
+  migrations/             evolução do esquema, políticas e visões
+tests/                    testes de integração e fluxos completos
+docs/                     decisões e dicionário de indicadores
+```
+
+Os grupos de rotas organizam páginas. A autorização deve ser conferida a cada operação. Dentro de um módulo, separar componentes, regras de domínio e acesso a dados no servidor quando necessário. Usar componentes de servidor para consultas e componentes de cliente para interações. Manter testes de regras junto ao respectivo módulo.
+
+### Dados e segurança
+
+- **Frota.** Cada máquina terá identificador estável. Leituras, abastecimentos e manutenções apontarão para ela. Guardar momento do evento e momento do registro. Validar leituras retroativas contra as vizinhas e prever troca do medidor. Uma correção deve manter o valor original consultável.
+- **Locações.** Relacionar clientes, obras e máquinas por períodos de contrato. Validar com a empresa regras de disponibilidade, transferência e cobrança por hora ou período.
+- **Financeiro.** Separar valores previstos dos pagamentos e recebimentos efetivos. Usar valores decimais exatos e transações para alterações relacionadas. Vincular custos e receitas à máquina ou ao contrato. Definir o rateio de custos compartilhados antes de calcular rentabilidade.
+- **Acesso.** Propor Supabase Auth para sessões e políticas por linha (RLS) no PostgreSQL para limitar quais registros cada perfil pode ler ou modificar. Guardar chaves privilegiadas no servidor. Restringir documentos e fotos por vínculo e permissão. Registrar autor, ação, horário e referência do registro afetado em histórico protegido.
+- **Indicadores.** Definir fórmula, unidade, período, fonte e responsável por cada indicador. Fornecer ao Power BI visões de leitura com apenas os campos necessários. Conferir totais com os registros operacionais e financeiros.
+
+## Roteiro proposto
+
+| Fase | Entrega | Critério de conclusão |
+| --- | --- | --- |
+| 0. Diagnóstico | Inventário e proposta de arquitetura | Proprietário revisa e aprova o escopo inicial |
+| 1. Fundação | Git local e ambiente Node alinhados, mapear perfis e prototipar navegação com dados fictícios | Validar fluxo em celular e computador, tipos, lint e build |
+| 2. Acesso e histórico | Supabase, migrações, autenticação, permissões no servidor e no banco, auditoria | Testar operações permitidas e negadas e rastrear uma alteração |
+| 3. Frota | Cadastro e inativação de máquinas, horímetros e painel inicial | Consultar histórico por máquina e corrigir leitura sem apagar a anterior |
+| 4. Operações | Operadores, abastecimentos, consumo, manutenções preventivas e corretivas, documentos e fotos | Conferir consumo e próxima revisão com um cenário conhecido e validar acesso aos anexos |
+| 5. Locações | Clientes, obras e contratos | Rastrear a alocação de uma máquina por período e validar conflitos |
+| 6. Finanças | Contas a pagar e receber, baixas, estornos e fluxo de caixa | Conciliar saldos previstos e realizados, incluindo baixas parciais |
+| 7. Análise | Painel administrativo, rentabilidade individual e Power BI | Reproduzir indicadores a partir de lançamentos de referência |
+| 8. Produção | Homologação, restauração de backup, monitoramento e preparação da Vercel | Validar recuperação e acessos e obter autorização antes da publicação |
+
+## Decisões para a primeira entrega
+
+Confirmar quem poderá cadastrar máquinas e corrigir leituras, qual código identifica cada equipamento e como a empresa trata trocas de horímetro. Recomenda-se validar primeiro uma máquina fictícia com leituras de 1.200 e 1.208 horas. O painel deverá indicar 8 horas trabalhadas. Uma retificação da segunda leitura para 1.207 deverá atualizar o total para 7 horas e preservar o registro original, o autor e o motivo.
