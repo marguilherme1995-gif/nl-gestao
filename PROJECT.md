@@ -2,7 +2,7 @@
 
 **N&L Locações de Máquinas Pesadas · versão 0.1.0 · diagnóstico de 28/12/2026**
 
-A documentação e a arquitetura de monólito modular foram aprovadas com ressalvas. As fases 1.1 a 1.6 abrangem a preparação técnica, o versionamento e a validação em ambiente limpo. A fase 1.7 apresenta um protótipo navegável com dados fictícios. O desenvolvimento funcional aguarda autorização.
+A documentação e a arquitetura de monólito modular foram aprovadas com ressalvas. As fases 1.1 a 1.6 abrangem a preparação técnica, o versionamento e a validação em ambiente limpo. A fase 1.7 foi aprovada com o protótipo navegável e dados fictícios. A fase 2.1 documenta o planejamento de segurança. O desenvolvimento funcional aguarda autorização.
 
 ## Objetivo
 
@@ -19,7 +19,7 @@ Centralizar a gestão administrativa, operacional e financeira da frota em uma a
 | Qualidade | ESLint 10.17.0 e eslint-config-next 16.5.3 com Core Web Vitals e TypeScript |
 | Ambiente local | Node.js 26.15.1, npm 11.21.3 e Git 2.56.1.windows.2 |
 | Dependências | package-lock.json no formato 3. As 11 dependências diretas instaladas coincidem com o arquivo de bloqueio |
-| Integrações previstas | Supabase, PostgreSQL, GitHub, Vercel e Microsoft Power BI sem integração identificada nos arquivos do projeto |
+| Integrações previstas | GitHub sincronizado na fase 1.4. Supabase, PostgreSQL, Vercel e Microsoft Power BI ainda previstos |
 
 A rota `/` em `src/app/page.tsx` apresenta a N&L. O botão “Acessar painel” leva à visão geral em `/painel`. O layout raiz, os estilos globais e o ícone ficam em `src/app/`. A pasta `public/` contém cinco SVGs do modelo inicial. O README ainda aponta para `app/page.tsx` e descreve o modelo do Next.js.
 
@@ -99,6 +99,28 @@ A entrada usa uma identificação tipográfica provisória e uma ilustração SV
 - **Limites.** A indicação de sessão demonstrativa não concede acesso nem representa autenticação. Não há Supabase, persistência de registros ou movimentações reais.
 - **Validação.** Lint, typecheck e build passaram. No Chrome em modo headless, o painel foi verificado em 360, 768, 1280 e 1920 px, nos dois temas, sem transbordamento horizontal da página. Foram exercitados o acesso, as nove rotas, o menu móvel, o recolhimento da barra lateral, a preferência após recarga, o filtro, a paginação e a troca de período. Não houve teste em dispositivos físicos ou outros navegadores.
 
+### Fase 2.1 — Planejamento de acesso, permissões e auditoria
+
+**Aprovado pelo proprietário.** Cada funcionário terá conta individual. Operadores poderão lançar pelo celular e acessar exclusivamente as informações autorizadas das máquinas vinculadas a eles, sem acesso financeiro. Encarregados poderão lançar dentro do próprio escopo. A empresa poderá futuramente centralizar o lançamento no encarregado sem reconstruir o sistema. Preservar autoria dos fatos e das correções.
+
+**Proposto para validação.** Integrar Supabase Auth e PostgreSQL ao monólito modular. Combinar perfis, permissões configuráveis, vigência de vínculos e escopo por obra. Negar por padrão no servidor e no banco. Separar o operador responsável pelo fato do usuário que lançou, corrigiu ou aprovou. Reavaliar o painel demonstrativo antes de introduzir dados privados.
+
+| Documento | Conteúdo para decisão |
+| --- | --- |
+| [Arquitetura de acesso](docs/arquitetura-acesso.md) | Contas, MFA, revogação, RLS, cache e modos descentralizado, centralizado e híbrido |
+| [Matriz de permissões](docs/matriz-permissoes.md) | Quatro perfis, concessões adicionais, separação de funções e 22 cenários de aceitação |
+| [Arquitetura de auditoria](docs/arquitetura-auditoria.md) | Autoria, histórico de versões, captura de acessos e negativas, proteção e retenção |
+
+**Decisões pendentes antes da implementação**
+
+- Proprietário e operação devem validar escopos por obra e unidade, vínculos simultâneos, distribuição dos lançamentos por tipo, contingências, prazos de fechamento e tratamento de troca de medidor.
+- Direção e financeiro devem validar os limites administrativos, quem concede e revisa privilégios e quem aprova correções, estornos e reaberturas, inclusive na ausência do titular.
+- TI e operação devem validar identificação individual, segundo fator no campo, recuperação assistida, duração das sessões, recursos e custos do plano, cobertura de logs e resposta à indisponibilidade.
+- Privacidade, jurídico e contabilidade devem validar finalidades, bases legais, prestadores, transferências, prazos por classe, descarte e responsáveis pela auditoria e resposta a incidentes.
+
+A aprovação desta fase cobre o planejamento. A aplicação continua demonstrativa. Não há configuração de Supabase, autenticação, tabelas, migrações ou políticas aplicadas. Os testes de segurança descritos são futuros.
+
+
 ### Pendências e riscos
 
 - **Compatibilidade do ESLint.** As versões estáveis consultadas no npm coincidem com as instaladas. O eslint-config-next 16.5.3 aceita ESLint >=9, mas eslint-plugin-import 2.32.0 e eslint-plugin-jsx-a11y 6.10.2 aceitam até a linha 9 e eslint-plugin-react 7.37.5 aceita a linha 9 a partir de 9.7. Nenhum dos três declara suporte à linha 10. Manter o ESLint 10.17.0, pois a [manutenção oficial da linha 9 terminou em 06/08/2026](https://eslint.org/version-support/), inclusive para correções de segurança. A pendência não impede o fluxo padrão. Antes de ativar a instalação estrita, revisar as faixas publicadas, testar a resolução estrita e repetir as verificações acima. Alterações de versões dependem de aprovação.
@@ -160,4 +182,4 @@ Os grupos de rotas organizam páginas. A autorização deve ser conferida a cada
 
 ## Decisões para a primeira entrega
 
-Confirmar quem poderá cadastrar máquinas e corrigir leituras, qual código identifica cada equipamento e como a empresa trata trocas de horímetro. Recomenda-se validar primeiro uma máquina fictícia com leituras de 1.200 e 1.208 horas. O painel deverá indicar 8 horas trabalhadas. Uma retificação da segunda leitura para 1.207 deverá atualizar o total para 7 horas e preservar o registro original, o autor e o motivo.
+Validar a matriz proposta para cadastro de máquinas e correção de leituras, qual código identifica cada equipamento e como a empresa trata trocas de horímetro. Recomenda-se validar primeiro uma máquina fictícia com leituras de 1.200 e 1.208 horas. O painel deverá indicar 8 horas trabalhadas. Uma retificação da segunda leitura para 1.207 deverá atualizar o total para 7 horas e preservar o registro original, o autor e o motivo.

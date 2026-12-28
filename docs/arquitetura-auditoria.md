@@ -1,0 +1,55 @@
+# Arquitetura de auditoria e retenção — fase 2.1
+
+**Decisão aprovada.** Preservar a autoria dos registros e das correções. A estrutura de captura, os revisores e os prazos internos abaixo são propostas. A implementação depende de validação técnica e jurídica. Ver também [acesso](arquitetura-acesso.md) e [permissões](matriz-permissoes.md).
+
+## Quem fez o quê
+
+Preservar separadamente o funcionário que executou a operação, o usuário autenticado que registrou o fato e cada pessoa que solicitou, propôs ou aprovou uma correção. O banco deriva o autor da identidade verificada. Validar o executor contra a máquina, a obra e o instante do fato. Uma conta técnica tem identidade própria e deve referenciar a solicitação humana de origem quando houver.
+
+Exemplo fictício em modo centralizado. O1 operou M1 às 08h. E1 registrou às 10h uma leitura de 1.208 h. O1 solicitou revisão e E1 propôs 1.207 h com justificativa. A2 aprovou às 14h. O valor vigente passa a 1.207 h. O valor original, os horários, o vínculo e os responsáveis permanecem recuperáveis no histórico restrito. A troca de modo ou inativação de E1 não transfere a autoria.
+
+A revisão deve apontar para a versão anterior e para o fato original. A aprovação produz uma nova versão efetiva, sem alterar o original. Guardar também solicitações rejeitadas. Para finanças, propor estorno compensatório vinculado e novo lançamento quando necessário. Separar esses fatos da telemetria de acesso para que a expiração de logs não apague o histórico de negócio.
+
+## Eventos e fontes
+
+| Família | Quando capturar | Evidência mínima |
+| --- | --- | --- |
+| Autenticação | Convite, login aceito ou recusado, MFA, troca de senha, recuperação, renovação relevante e saída | Tipo, resultado, referência pseudonimizada da sessão e origem |
+| Administração | Mudança de perfil, exceção, vínculo, modo, inativação e revogação | Solicitante, aprovador, alvo, vigência, justificativa e versão anterior e nova |
+| Operação e finanças | Inclusão, alteração de cadastro, correção, aprovação, recusa e estorno | Autor, executor quando aplicável, registro, versão, instante do fato e referência da diferença |
+| Consulta relevante | Finanças, dados pessoais, auditoria, histórico restrito, download, exportação e relatório em lote | Domínio, finalidade, escopo, filtros normalizados permitidos, contagem e resultado |
+| Negativa | Identidade inválida, MFA insuficiente, ação, campo ou escopo proibido, versão vencida | Ação solicitada, ator se conhecido, código interno do motivo e canal |
+| Integridade | Falha de captura, lacuna, restauração, expurgo e suspensão de descarte | Responsável, intervalo, lote, contagem e evidência de verificação |
+
+Identificar cada evento por ID único e data de servidor em UTC. Incluir origem, correlação da requisição, ação, resultado, regra aplicada e referência interna do alvo. Referenciar versões protegidas para reconstituir diferenças. Nunca copiar indiscriminadamente o antes e o depois em logs. Não gravar senhas, tokens, códigos MFA, cookies, URLs de recuperação, imagens ou corpos completos de requisições. IP e dados do dispositivo somente mediante necessidade documentada, com minimização e prazo próprio.
+
+## Captura confiável e proteção
+
+1. **Identidade.** Usar os [logs do Supabase Auth](https://supabase.com/docs/guides/auth/audit-logs) para os eventos disponíveis e correlacionar com os eventos administrativos da aplicação. Homologar cobertura, exportação, latência e retenção do plano. Registrar falhas ausentes na camada de entrada. Não presumir que o provedor audita operações de negócio.
+2. **Escrita.** Associar o fato e seu evento de auditoria em uma transação no PostgreSQL. Derivar campos protegidos no banco. Se a trilha obrigatória falhar, reverter o fato. Publicar cópia posterior por fila transacional com deduplicação, repetição e alerta de atraso. Distinguir tentativa de sucesso confirmado.
+3. **Leitura.** Restringir consultas sensíveis a interfaces auditadas que respeitem RLS e bloqueiem leitura direta equivalente. Registrar tentativa antes da liberação e resultado com contagem após a consulta. Sem captura durável, impedir exportação ou acesso crítico. Distinguir emissão de link de download efetivo. Não presumir que gatilhos de escrita observem consultas.
+4. **Recusas.** Capturar na entrada ou em coletor independente da transação recusada. Uma reversão pode apagar um registro gravado dentro dela. RLS pode apenas ocultar linhas. Resultado vazio isolado não prova tentativa indevida. Correlacionar decisão explícita do servidor e logs da API e banco, sem revelar a existência do alvo. Medir lacunas de chamadas diretas no piloto. Se faltar cobertura obrigatória, fechar esse caminho e mediar pelo servidor.
+5. **Proteção.** Separar trilha em esquema privado com escritor restrito a acréscimo e leitor de auditoria temporário, sem edição por perfis comuns. Restringir também administradores da aplicação. Auditar consulta e exportação da própria trilha. Acesso excepcional de infraestrutura exige motivo, prazo e revisão independente. Cópias cifradas em destino separado, protegido contra alterações durante a retenção, reduzem o risco de adulteração por administradores do banco.
+6. **Supervisão.** Propor alertas imediatos para mudança privilegiada, perda da trilha e exportação incomum. Agrupar recusas repetidas sem expor dados pessoais. Designar responsável e suplente, reconciliar contagens e lacunas diariamente e testar restauração e integridade trimestralmente. Testar indisponibilidade do coletor e limitar filas locais. Nenhuma falha de auditoria pode transformar uma recusa em autorização.
+
+## LGPD e ciclo de vida
+
+O operador de máquina e o encarregado de obra são funções operacionais. Não determinam quem atua como operador de tratamento ou encarregado pelo tratamento de dados pessoais na LGPD. Identificar controlador, prestadores e responsável por privacidade antes da produção.
+
+Manter inventário das operações de tratamento separado dos logs. Por finalidade, registrar categoria de dados, necessidade, hipótese legal aplicável, responsáveis, destinatários, local de processamento e prazo. Validar obrigações legais, execução contratual e demais fundamentos caso a caso. Avaliar legítimo interesse somente quando cabível e documentar necessidade, balanceamento e salvaguardas. Avaliar separadamente dados sensíveis, contratos com fornecedores e eventual transferência internacional. Informar funcionários sobre o uso da trilha e limitar a investigação ao objetivo informado.
+
+### Tabela de temporalidade a aprovar
+
+| Categoria | Marco e prazo | Destino |
+| --- | --- | --- |
+| Autenticação, sessões e recusas | Proposta de 90 dias desde o evento para investigação | Eliminar identificadores e manter somente estatística efetivamente anônima se necessária |
+| Leituras sensíveis e exportações | Proposta de 180 dias desde o acesso para apuração | Expurgar após revisão de incidentes e obrigações |
+| Perfis, vínculos, aprovações e histórico de negócio | Desde encerramento do vínculo, contrato ou exercício, conforme o fato | Fixar prazo por classe com jurídico e contabilidade antes do uso real. Manter referências mínimas de autoria enquanto necessárias |
+| Registro formal de incidente com dados pessoais | Para o controlador, mínimo de cinco anos desde o registro, mesmo sem comunicação, observadas obrigações adicionais aplicáveis | Guardar registro e evidências necessárias em área restrita. Reavaliar no vencimento |
+| Cópias de segurança | Proposta de rotação em 30 dias desde a cópia | Expirar cópias e reaplicar exclusões e bloqueios antes de reabrir uma restauração |
+
+Os prazos de 90, 180 e 30 dias são hipóteses de projeto. Validar obrigações específicas e condições do provedor antes de adotá-los. A regra de cinco anos refere-se ao registro de incidentes com dados pessoais, sem estendê-la automaticamente aos demais logs. Ver [Resolução CD/ANPD nº 15/2024, art. 10](https://bibliotecadigital.mj.gov.br/bitstream/1/12879/2/RES_ANPD_2024_15.html). Separar investigação de incidente da avaliação de risco e de eventual comunicação à ANPD e aos titulares.
+
+Ao terminar a finalidade, eliminar ou anonimizar conforme aplicável, conservando dados identificáveis somente com fundamento documentado. Pseudônimos reversíveis continuam sujeitos a proteção. Em litígio ou investigação, delimitar os registros sob preservação, motivo, responsável e revisão periódica. Após liberação, retomar o calendário. Um processo segregado deve registrar lote e contagem do descarte, incluindo réplicas e prestadores, sem perpetuar dados descartados.
+
+Criar canal para direitos dos titulares com verificação de identidade e análise individual de acesso, correção e eliminação. Proteger terceiros nas respostas. Retificar fatos por versão e avaliar restrição ou descarte de identificadores desnecessários. A preservação de autoria não justifica retenção indiscriminada de dados pessoais. Consultar com o jurídico a [LGPD, arts. 6º, 7º, 11, 15 a 18, 33, 37 e 46 a 49](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm).
