@@ -57,6 +57,12 @@ Na data do levantamento, o plano Free indicava 500 MB de banco, 1 GB de arquivos
 
 Planejar cópias externas do banco e dos arquivos separadamente. O [backup do banco](https://supabase.com/docs/guides/platform/backups) inclui metadados do Storage, mas os arquivos precisam de cópia própria. Ainda faltam definir responsáveis, periodicidade, retenção, perda tolerável e tempo de recuperação. Não houve backup ou ensaio de restauração nesta fase.
 
+## Conferência de leitura da fase 2.3.5
+
+Na base `6474c32`, o ambiente de desenvolvimento estava saudável, com PostgreSQL 17.12, sem migrações registradas, sem tabelas ou visões em `public` e sem alertas do Security Advisor. Os nomes dos [cinco esquemas e quatro papéis planejados](primeira-migracao.md) estavam livres. O papel `postgres` apresentava privilégios para criar esquemas e papéis. A compatibilidade das associações e da execução transacional ainda requer ensaio.
+
+O gatilho `ensure_rls` estava ativo e os papéis `anon` e `authenticated` continuavam sem execução da função associada. A confirmação de SEG-03 vem da fase 2.3.3-A. Revalidar os três controles no destino antes de avançar. A fase 2.3.6 apenas documenta essas evidências.
+
 ## Antes das primeiras migrações
 
 1. Comparar o ambiente de destino com este registro. As correções manuais não constam do histórico de migrações. Conferir separadamente o Auth e as permissões da função, inclusive após restauração ou criação de ambiente. Se o gatilho estiver ausente ou diferente, investigar antes de prosseguir.

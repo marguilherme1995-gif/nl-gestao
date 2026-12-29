@@ -2,7 +2,7 @@
 
 **N&L Locações de Máquinas Pesadas · versão 0.1.0 · diagnóstico de 28/12/2026 · requisitos revisados em 29/12/2026**
 
-A documentação e a arquitetura de monólito modular foram aprovadas com ressalvas. As fases 1.1 a 1.6 abrangem a preparação técnica, o versionamento e a validação em ambiente limpo. A fase 1.7 foi aprovada com o protótipo navegável e dados fictícios. A fase 2.1 documenta o planejamento de segurança aprovado e a fase 2.2 prepara a integração com Supabase. O desenvolvimento funcional aguarda autorização. A revisão de 28–29/12/2026 e as decisões da fase 2.3.4 prevalecem sobre propostas anteriores conflitantes. Os marcos técnicos permanecem como histórico.
+A documentação e a arquitetura de monólito modular foram aprovadas com ressalvas. As fases 1.1 a 1.6 abrangem a preparação técnica, o versionamento e a validação em ambiente limpo. A fase 1.7 foi aprovada com o protótipo navegável e dados fictícios. A fase 2.1 documenta o planejamento de segurança aprovado e a fase 2.2 prepara a integração com Supabase. O desenvolvimento funcional aguarda autorização. A revisão de 28–29/12/2026 e as decisões das fases 2.3.4 e 2.3.5 prevalecem sobre propostas anteriores conflitantes. Os marcos técnicos permanecem como histórico.
 
 ## Objetivo
 
@@ -192,6 +192,11 @@ O proprietário aprovou as dez decisões para adoção gradual, com base no comm
 
 O [plano de migrações](docs/plano-migracoes.md) relaciona as dependências e os ensaios futuros. As regras já aprovadas serão aplicadas quando o domínio correspondente for desenvolvido.
 
+### Fases 2.3.5 e 2.3.6 — Fundação e segurança da primeira migração
+
+Em 29/12/2026, o proprietário aprovou as [decisões TEC-01 a TEC-10 e os critérios F01 a F20](docs/primeira-migracao.md) para `nl-gestao-dev`. A fase 2.3.6 registra a aprovação. A primeira entrega planejada limita-se a cinco esquemas vazios, quatro papéis técnicos sem login, propriedade separada da auditoria e permissões iniciais restritas. O esquema `api` continuará fechado. Tabelas, contas, extensões e funcionalidades ficam para outras etapas.
+
+O próximo passo proposto é diagnosticar o ambiente local de testes e recuperação. Os 20 ensaios estão pendentes. Instalação de ferramentas, geração de arquivos de migração e aplicação no banco dependem de autorizações próprias. A recuperação deve ser validada antes da aplicação remota.
 
 ### Pendências e riscos
 

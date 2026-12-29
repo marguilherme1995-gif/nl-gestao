@@ -88,6 +88,8 @@ Começar com lançamento direto para serviços internos; locação operada por t
 
 ## PostgreSQL e RLS
 
+**Limites da primeira entrega.** Os [papéis técnicos da fundação](primeira-migracao.md#papéis-e-limites-de-acesso) são separados dos seis perfis da aplicação. Os papéis de execução e de escrita de auditoria começam sem uso ou criação nos cinco esquemas. Conferir também o acesso por herança e a possibilidade de assumir outro papel. As políticas por operação abaixo serão introduzidas nas etapas correspondentes.
+
 - Habilitar segurança por linha (RLS) em todas as relações de negócio, inclusive as auxiliares acessíveis. Começar sem privilégios públicos nem políticas de permissão. Liberar apenas operações necessárias ao papel autenticado. Negar sessões anônimas, inclusive usuários anônimos do Auth. Manter políticas, vínculos administrativos e auditoria em esquemas privados.
 - Para consulta, aplicar os critérios da matriz às linhas visíveis. Para inclusão, validar a linha proposta. Para atualização de cadastros, validar tanto a origem quanto o destino, impedindo troca de obra ou autor. Bloquear exclusão e alteração direta de fatos, estornos e trilhas. Revisões seguem operação específica.
 - Centralizar as condições obrigatórias. Políticas permissivas podem somar acessos por união. Usar condições restritivas para bloqueios transversais e testar a combinação de todos os perfis. Indexar vínculos por funcionário, máquina, obra e vigência. Evitar políticas recursivas.

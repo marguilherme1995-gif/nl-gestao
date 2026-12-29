@@ -6,6 +6,8 @@
 
 ## Poderes e controle do Administrador Geral
 
+**Separação técnica aprovada em TEC-02 e TEC-03.** A [primeira migração](primeira-migracao.md) reserva a propriedade de `auditoria` a `nl_audit_owner`. O papel `nl_audit_writer` começa sem acesso. A permissão mínima para acrescentar eventos dependerá da futura criação da trilha. O papel geral `nl_executor` ficará sem acesso ao esquema. A consulta pelo Administrador Geral exigirá uma operação autorizada e auditada na aplicação.
+
 **Aprovado.** O perfil `super_admin` pode consultar integralmente os registros de auditoria da empresa e exportar dados. Nenhum perfil da aplicação pode editar a trilha, suprimir eventos, desativar a captura ou provocar descarte arbitrário. O cargo profissional não participa dessa autorização. Correções de negócio geram novas versões. Uma inexatidão na trilha recebe evento complementar referenciando o anterior.
 
 **Controles propostos.** Registrar o provisionamento inicial e seu encerramento, concessões, recusas, revogações, mudanças de perfil e permissões efetivas, tentativas de remover o último titular, sucessões, recuperação, configurações, troca de modo e reautenticação. Registrar também as consultas e exportações do próprio Administrador Geral. Referenciar a autorização independente por identificador interno, sem copiar os documentos de identidade.

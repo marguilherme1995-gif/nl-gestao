@@ -41,10 +41,12 @@ Antes de fixar uma regra no banco, na interface ou em um cálculo, verificar se 
 
 ## Sequência futura
 
+O [plano técnico da primeira migração](primeira-migracao.md) detalha a etapa 1 aprovada na fase 2.3.5 e documentada na fase 2.3.6. Os [critérios F01 a F20](primeira-migracao.md#critérios-de-aceitação) cobrem estrutura, permissões, objetos de ensaio, reversão e recuperação. A aprovação dos critérios antecede sua execução. As etapas 2 a 8 permanecem fora da primeira migração.
+
 | Etapa | Dependências e entrega proposta | Critério para avançar |
 | --- | --- | --- |
 | 0. Inventário | Concluído em desenvolvimento. Revalidar versão, extensões, exposição, privilégios por criador, Auth, Storage e recursos de recuperação no ambiente de destino, sem consultar dados reais ou segredos | Revisar diferenças e impacto. Aprovar geração separadamente. Ensaiar recuperação antes da aplicação autorizada |
-| 1. Fronteiras | Preparar `cadastro`, `acesso`, `auditoria` e `operacao` privados, proprietários, executor mínimo, escritor da trilha e privilégios padrão restritos. Manter o esquema `api` fechado | Usuário comum e anônimo não descobrem nem alteram fontes privadas. Conferir privilégios herdados e funções |
+| 1. Fronteiras | Preparar os cinco esquemas vazios, os quatro papéis técnicos e os privilégios padrão dos dois proprietários em uma transação. Manter `api` fechado | Validar acesso negado, propriedade, herança e reversão em ambiente isolado. Confirmar a recuperação antes de aplicar e comparar os resultados posteriores com o inventário |
 | 2. Identidade | Empresa, cargos, funcionários, histórico, contas locais e sessões. Validar FK para PK de auth.users sem modificar objetos gerenciados | Conta sem vínculo confirmado não obtém dados. Testar desligamento, expiração, tentativa de exclusão externa e preservação do ID de autoria |
 | 3. Escopo e catálogos | Unidades, obras, máquinas mínimas, escopos, perfis, permissões, perfil_permissao e tipos_evento. Preparar catálogo versionado dos seis perfis aprovados, sem criar contas reais ou conceder acesso aos papéis reservados | Confrontar códigos e limites com a matriz. Um cargo isolado não concede acesso |
 | 4. Decisões e evidência | Decisões, eventos, entregas e canal independente de recusas. Preparar gravação e captura de falhas antes de abrir qualquer alteração privilegiada | Simular falha e reversão, duplicidade de entrega, leitura indevida e preservação de negativas |
