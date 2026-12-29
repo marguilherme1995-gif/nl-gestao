@@ -1,0 +1,65 @@
+# Supabase de desenvolvimento — inventário e correções
+
+**29/12/2026 · Fases 2.3.2 a 2.3.3-C · Base do repositório `1517d48`**
+
+O inventário reuniu consultas de leitura aos catálogos do PostgreSQL, ao Supabase Auth e ao Security Advisor, capturas do painel e confirmações do proprietário. As duas intervenções manuais do proprietário estão registradas abaixo. A fase 2.3.3-C trata apenas da documentação. Nenhuma migração foi gerada ou aplicada.
+
+## Ambientes e decisões
+
+- **Desenvolvimento.** O proprietário confirmou que `nl-gestao-dev` é o único projeto atual, exclusivo para desenvolvimento e testes com dados fictícios. A configuração local aponta para ele. Manter o plano Free enquanto atender às necessidades dessa etapa.
+- **Produção.** O proprietário reservou `nl-gestao-prod` para o sistema oficial com dados reais. Criar somente perto da implantação e com autorização específica. Não há outro projeto previsto agora. A separação física e as configurações de produção ainda precisarão ser verificadas.
+- **Acesso.** Preservar contas individuais, entrada por convite administrativo e MFA. O cadastro público foi fechado. A aplicação ainda precisa implementar o fluxo de convites, a exigência do segundo fator, a autorização por operação e a revogação. O painel demonstrativo permanece público e fictício.
+
+## Inventário da fase 2.3.2
+
+| Área | Evidência observada em desenvolvimento |
+| --- | --- |
+| Ambiente | Ativo e saudável, São Paulo (`sa-east-1`), PostgreSQL 17.12, fuso UTC. Confirmada a chave primária `auth.users.id` |
+| Estrutura | Nenhum esquema de negócio da N&L, nenhuma tabela ou visão em `public`, nenhuma migração registrada e nenhuma Edge Function |
+| Esquemas observados além dos catálogos do PostgreSQL | `auth`, `extensions`, `graphql`, `graphql_public`, `pgbouncer`, `public`, `realtime`, `storage` e `vault` |
+| Extensões instaladas | `plpgsql` 1.0, `pg_stat_statements` 1.11, `uuid-ossp` 1.1, `pgcrypto` 1.3 e `supabase_vault` 0.3.2 |
+| Intervalos de vigência | `btree_gist` 1.7 disponível, ainda sem instalação. A escolha para controlar sobreposições depende das regras de simultaneidade |
+| Data API | Esquemas selecionados no painel: `public` e `graphql_public`. Nenhuma tabela disponível, zero de uma função marcada, exposição automática de novas tabelas desligada |
+| Consultas | Caminho adicional de busca com `public` e `extensions`, limite de 1.000 linhas por resposta e conexões configuradas automaticamente |
+| Storage e Realtime | Nenhum bucket, nenhuma política em `storage` e nenhuma tabela na publicação `supabase_realtime` |
+| Permissões | `anon` e `authenticated` tinham uso de `public`, sem criação nesse esquema e sem privilégio de ignorar RLS. Os privilégios padrão de objetos em `public` variavam entre os criadores `postgres` e `supabase_admin` |
+| Verificadores | Dois avisos de segurança inicialmente. Sem apontamentos de desempenho ou saúde no inventário |
+
+O painel mostrava a função desmarcada mesmo quando o catálogo do PostgreSQL indicava permissão efetiva de execução. Conferir as duas fontes separadamente. Os avisos por si só não demonstram que uma chamada externa ao gatilho tenha sido possível.
+
+## Correções verificadas
+
+O proprietário executou as alterações no painel do projeto de desenvolvimento. A verificação independente usou apenas leitura.
+
+| ID e fase | Motivo e intervenção em 29/12/2026 | Evidência posterior |
+| --- | --- | --- |
+| SEG-03 · 2.3.3-A | O cadastro livre contrariava a entrada por convite. O proprietário desligou **Allow new users to sign up** | O Auth passou de `disable_signup=false` para `true`. A confirmação por e-mail permaneceu exigida (`mailer_autoconfirm=false`) |
+| SEG-01 · 2.3.3-B | O papel anônimo herdava execução de `public.rls_auto_enable()` | Permissão efetiva de `anon` ausente. Aviso 0028 eliminado |
+| SEG-02 · 2.3.3-B | O papel autenticado herdava execução da mesma função | Permissão efetiva de `authenticated` ausente. Aviso 0029 eliminado |
+
+**Intervenção conjunta em SEG-01 e SEG-02.** No SQL Editor, o proprietário revogou a execução apenas dessa função de `PUBLIC`, `anon` e `authenticated`. A retirada de `PUBLIC` elimina a concessão comum a todos os papéis. O catálogo confirmou a ausência dessa concessão e a manutenção da execução pelo proprietário da função, `postgres`. O Security Advisor concluiu a nova análise com **zero erros, zero avisos e zero sugestões**.
+
+**Gatilho preservado.** A função continua do tipo `event_trigger`, com `SECURITY DEFINER`. O gatilho `ensure_rls` permanece ativo em `ddl_command_end` para `CREATE TABLE`, `CREATE TABLE AS` e `SELECT INTO`. A lógica de ativação de segurança por linha (RLS) para `public` permanece presente. A validação foi estrutural. O teste com uma tabela nova aguarda autorização em ambiente isolado. Habilitar RLS explicitamente em cada futura tabela privada.
+
+## Autenticação e sessões
+
+| Controle | Estado observado | Validação restante |
+| --- | --- | --- |
+| Entrada | E-mail habilitado, login anônimo e vinculação manual desativados | Testar convite autorizado e recusa de cadastro livre em ambiente de testes |
+| Segundo fator | Aplicativo autenticador (TOTP) habilitado, máximo de 10 fatores por pessoa. SMS e passkeys desabilitados | Exigir e validar MFA no servidor e no banco. Avaliar passkeys e recuperação do Administrador Geral antes da produção |
+| Verificação inicial | Limite de 15 minutos habilitado para sessões AAL1 sujeitas à confirmação de fator | Testar o fluxo antes e depois do segundo fator |
+| Sessões | Sessão única desativada. Sem duração máxima ou limite por inatividade configurados no provedor | Definir prazos e testar revogação com token ainda válido. Os tempos sugeridos por perfil continuam em avaliação |
+| Tokens | Acesso por 3.600 segundos, detecção de reutilização indevida habilitada e intervalo de reutilização de 10 segundos | Testar renovação e isolamento entre contas. A validade do token não limita a duração total da sessão |
+
+## Recuperação e limites
+
+Na data do levantamento, o plano Free indicava 500 MB de banco, 1 GB de arquivos, um dia de logs da API e do banco e 24 horas de auditoria do Auth. Os controles avançados de sessão e os recursos de backup gerenciado e recuperação para um instante específico não estavam disponíveis no plano. Rever [limites do plano](https://supabase.com/pricing) e [sessões](https://supabase.com/docs/guides/auth/sessions) antes da produção.
+
+Planejar cópias externas do banco e dos arquivos separadamente. O [backup do banco](https://supabase.com/docs/guides/platform/backups) inclui metadados do Storage, mas os arquivos precisam de cópia própria. Ainda faltam definir responsáveis, periodicidade, retenção, perda tolerável e tempo de recuperação. Não houve backup ou ensaio de restauração nesta fase.
+
+## Antes das primeiras migrações
+
+1. Comparar o ambiente de destino com este registro. As correções manuais não constam do histórico de migrações. Conferir separadamente o Auth e as permissões da função, inclusive após restauração ou criação de ambiente. Se o gatilho estiver ausente ou diferente, investigar antes de prosseguir.
+2. Em ensaio isolado autorizado, confirmar a ativação automática de RLS em nova tabela de teste de `public`, conferir os privilégios efetivos e repetir o Security Advisor. Testar as tabelas privadas de forma independente.
+3. Rever as concessões por criador, manter os esquemas de negócio privados e avaliar a futura exposição mínima de `api`. Não ampliar o acesso aos objetos gerenciados pelo Supabase.
+4. Seguir o [plano de migrações](plano-migracoes.md) e o [calendário de decisões](plano-migracoes.md#quando-retomar-as-pendências). Ensaiar a recuperação antes de aplicar mudanças. A geração e a aplicação de migrações dependem de autorizações separadas.

@@ -1,6 +1,8 @@
 # Plano de migrações da fundação — fase 2.3.1, revisado em 29/12/2026
 
-**Somente planejamento.** Nenhuma migração foi gerada, aplicada ou testada. A aprovação do desenho, a autorização para gerar arquivos e a autorização para aplicá-los são etapas distintas. Não alterar nem inspecionar o projeto hospedado nesta revisão. A revisão documental foi aprovada em 29/12/2026. A fase 2.3.2 começa pelo inventário somente leitura do ambiente de desenvolvimento e pelo planejamento das primeiras migrações. Gerar e aplicar SQL requer autorizações separadas.
+**Situação na fase 2.3.3-C, em 29/12/2026.** O [inventário e as correções SEG-01 a SEG-03](inventario-supabase.md) foram verificados em desenvolvimento. Nenhuma migração foi gerada, aplicada ou testada. A aprovação do desenho, a autorização para gerar arquivos e a autorização para aplicá-los são etapas distintas.
+
+**Preservação das correções.** As intervenções manuais não serão reproduzidas automaticamente pelo histórico de migrações. Antes de avançar em cada ambiente, confirmar o cadastro público fechado no Auth, a ausência de execução por `PUBLIC`, `anon` e `authenticated` na função `public.rls_auto_enable()` e a integridade do gatilho `ensure_rls`. Investigar divergências antes de modificar objetos. Validar o gatilho com tabela de teste em ambiente isolado autorizado e repetir o Security Advisor após mudanças de privilégios.
 
 Ler o [modelo](modelagem-banco.md), o [dicionário](dicionario-dados.md) e os [45 cenários de aceitação](matriz-permissoes.md). As etapas abaixo representam dependências lógicas, sem impor um arquivo por etapa.
 
@@ -39,7 +41,7 @@ Antes de fixar uma regra no banco, na interface ou em um cálculo, verificar se 
 
 | Etapa | Dependências e entrega proposta | Critério para avançar |
 | --- | --- | --- |
-| 0. Inventário | Após autorização, identificar sem alterações: versão real de PostgreSQL, extensões, esquemas expostos, grants de objetos e criadores, recursos do plano, configurações de Auth, Storage, backups de banco e arquivos e recursos de restauração. Verificar separação de ambientes. Não consultar dados reais ou segredos | Revisar diferenças, impacto e planejamento; aprovar geração de arquivos separadamente. Ensaio de recuperação antes de qualquer aplicação autorizada. Não inferir a configuração remota pelo HTTP 200 da fase 2.2 |
+| 0. Inventário | Concluído em desenvolvimento. Revalidar versão, extensões, exposição, privilégios por criador, Auth, Storage e recursos de recuperação no ambiente de destino, sem consultar dados reais ou segredos | Revisar diferenças e impacto. Aprovar geração separadamente. Ensaiar recuperação antes da aplicação autorizada |
 | 1. Fronteiras | Preparar esquemas privados, proprietários, executor mínimo, escritor da trilha e privilégios padrão restritos. Manter api fechada | Usuário comum e anônimo não descobrem nem alteram fontes privadas. Conferir privilégios herdados e funções |
 | 2. Identidade | Empresa, cargos, funcionários, histórico, contas locais e sessões. Validar FK para PK de auth.users sem modificar objetos gerenciados | Conta sem vínculo confirmado não obtém dados. Testar desligamento, expiração, tentativa de exclusão externa e preservação do ID de autoria |
 | 3. Escopo e catálogos | Unidades, obras, máquinas mínimas, escopos, perfis, permissões, perfil_permissao e tipos_evento. Preparar catálogo versionado dos cinco códigos existentes e função executiva, com nome físico e limites validados, sem atribuir pessoas | Confrontar códigos e limites com a matriz. Um cargo isolado não concede acesso |

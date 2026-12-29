@@ -1,6 +1,6 @@
 # Fundação relacional da N&L — fase 2.3.1, revisada em 29/12/2026
 
-**Revisão documental aprovada em 29/12/2026.** O desenho físico continua em proposta. Nenhum objeto criado ou inspecionado no ambiente remoto. Os nomes físicos e as relações abaixo são candidatos. Ver [dicionário](dicionario-dados.md), [plano de migrações](plano-migracoes.md), [acesso](arquitetura-acesso.md), [matriz](matriz-permissoes.md) e [auditoria](arquitetura-auditoria.md).
+**Revisão documental aprovada em 29/12/2026.** O desenho físico continua em proposta. A fase 2.3.1 ocorreu sem inspeção remota. O [inventário posterior](inventario-supabase.md) confirmou a ausência de esquemas de negócio e registrou as correções de segurança. Os nomes físicos e as relações abaixo são candidatos. Ver [dicionário](dicionario-dados.md), [plano de migrações](plano-migracoes.md), [acesso](arquitetura-acesso.md), [matriz](matriz-permissoes.md) e [auditoria](arquitetura-auditoria.md).
 
 ## O que já foi decidido
 

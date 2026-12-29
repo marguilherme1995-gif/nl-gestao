@@ -164,7 +164,16 @@ O desenho separa conta, funcionário, cargo e atribuição de acesso. A base ver
 
 **Propostas a validar:** código do perfil executivo e delegações futuras, regras de sobreposição temporal e unidades, datas de competência e fuso, medidor substituído, prorrateio/ausência de leituras e ajustes comerciais, critérios dos indicadores e rateios, classificação de anexos, duração de sessão/reautenticação, recuperação, retenção e infraestrutura. As opções técnicas não são decisões de negócio aprovadas.
 
-**Próxima etapa — fase 2.3.2.** O escopo inicial compreende o inventário somente leitura do Supabase de desenvolvimento e o planejamento das primeiras migrações. As pendências serão retomadas antes da primeira decisão técnica que dependa delas, conforme o [calendário de decisões](docs/plano-migracoes.md#quando-retomar-as-pendências). A geração dos arquivos SQL e sua aplicação exigem autorizações próprias. Nenhum acesso ao Supabase, dado real, credencial, código, deploy ou funcionalidade nesta revisão.
+### Fases 2.3.2 e 2.3.3 — Supabase e segurança em 29/12/2026
+
+O [inventário do Supabase e registro das correções](docs/inventario-supabase.md) reúne o diagnóstico, as evidências e os testes pendentes. A base local era o commit `1517d48`.
+
+- **2.3.2.** Inventário de leitura concluído no único projeto atual, `nl-gestao-dev`, exclusivo para desenvolvimento e testes com dados fictícios. Manter o plano Free enquanto adequado. Reservar `nl-gestao-prod` para o sistema oficial, com criação futura autorizada separadamente. O planejamento das migrações permanece documental.
+- **2.3.3-A.** O proprietário desativou o cadastro público no Auth (SEG-03). A confirmação de e-mail continua exigida.
+- **2.3.3-B.** O proprietário retirou as permissões de execução indevidas de `public.rls_auto_enable()` (SEG-01 e SEG-02). O Security Advisor passou de dois avisos a zero. O gatilho `ensure_rls` permanece ativo. O teste funcional com uma tabela nova está pendente.
+- **2.3.3-C.** Registro documental das decisões e intervenções manuais. O painel continua demonstrativo. Convites, MFA obrigatório na aplicação, controle de sessões e políticas de negócio ainda dependem de implementação e testes.
+
+Consultar o [calendário de decisões](docs/plano-migracoes.md#quando-retomar-as-pendências) antes de fixar regras. Planejar cópias separadas do banco e dos arquivos e ensaiar a recuperação antes da aplicação. A geração e a aplicação das migrações exigem autorizações próprias.
 
 
 ### Pendências e riscos
