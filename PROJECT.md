@@ -2,7 +2,7 @@
 
 **N&L Locações de Máquinas Pesadas · versão 0.1.0 · diagnóstico de 28/12/2026 · requisitos revisados em 29/12/2026**
 
-A documentação e a arquitetura de monólito modular foram aprovadas com ressalvas. As fases 1.1 a 1.6 abrangem a preparação técnica, o versionamento e a validação em ambiente limpo. A fase 1.7 foi aprovada com o protótipo navegável e dados fictícios. A fase 2.1 documenta o planejamento de segurança aprovado e a fase 2.2 prepara a integração com Supabase. O desenvolvimento funcional aguarda autorização. A revisão complementar de 28–29/12/2026 abaixo prevalece sobre regras anteriores conflitantes; os marcos técnicos são mantidos como histórico.
+A documentação e a arquitetura de monólito modular foram aprovadas com ressalvas. As fases 1.1 a 1.6 abrangem a preparação técnica, o versionamento e a validação em ambiente limpo. A fase 1.7 foi aprovada com o protótipo navegável e dados fictícios. A fase 2.1 documenta o planejamento de segurança aprovado e a fase 2.2 prepara a integração com Supabase. O desenvolvimento funcional aguarda autorização. A revisão de 28–29/12/2026 e as decisões da fase 2.3.4 prevalecem sobre propostas anteriores conflitantes. Os marcos técnicos permanecem como histórico.
 
 ## Objetivo
 
@@ -153,7 +153,7 @@ O desenho separa conta, funcionário, cargo e atribuição de acesso. A base ver
 **Revisão documental aprovada pelo Administrador Geral em 29/12/2026.** Regras desta seção substituem as anteriores quando conflitantes. Nenhum item é anunciado como funcionalidade disponível.
 
 - **Equipe e autonomia:** três operadores internos, um encarregado, um Administrador Geral e o proprietário. O proprietário terá visão executiva de operação e finanças, sem aprovações obrigatórias de rotina. O encarregado registra, acompanha e corrige a operação, lança despesas operacionais e fecha contratos operacionalmente no escopo autorizado, sem aprovação superior caso a caso. Pode ver seus próprios registros, valores e comprovantes necessários ao trabalho, nunca caixa, lucro, faturamento ou preços contratuais. Operador tem acesso somente às máquinas e serviços autorizados, sem dados financeiros. Terceiros não recebem contas.
-- **Perfis:** manter os cinco códigos existentes; incluir capacidade executiva separada, com código candidato `proprietario`, somente leitura de operação e finanças. `admin` e `financeiro` ficam disponíveis para futura delegação, não representam novas pessoas na equipe atual. Não conceder privilégios automaticamente.
+- **Perfis:** manter os cinco códigos existentes; incluir capacidade executiva separada, com código aprovado na fase 2.3.4 `proprietario`, somente leitura de operação e finanças. `admin` e `financeiro` ficam disponíveis para futura delegação, não representam novas pessoas na equipe atual. Não conceder privilégios automaticamente.
 - **Frota e operação:** vínculos temporais, sem associação permanente operador–máquina. Histórico de localização, obra, contratante, período e responsáveis. Distinguir execução interna e locação operada por terceiros. Operadores operam, inspecionam, cuidam da limpeza e relatam defeitos e ocorrências; descrição, instante, responsável e fotos podem compor o registro.
 - **Horímetros:** registro ao final de cada serviço interno, com envio permitido em qualquer momento daquele dia e instante real da leitura separado do envio. Para terceiros, encarregado coleta as leituras disponíveis no fechamento mensal ou contratual; não exigir leitura diária nem inventar medições. Operador solicita correção; encarregado pode aprová-la no escopo e corrigir próprios registros diretamente, com valor anterior, novo valor, motivo, autor e data. Retificação de período fechado gera ajuste vinculado, sem substituir o fechamento ou valor faturado originais. Offline futuro, não implementar agora.
 - **Contratos:** mensalidade fixa, franquia de horas e preço de hora excedente, vigência e condições específicas; reajustes por versão com vigência. Fechamento operacional pelo encarregado, sem revelar valores comerciais. Cálculo do faturamento no servidor; fechamento, faturamento, título a receber e recebimentos são fatos distintos.
@@ -162,7 +162,7 @@ O desenho separa conta, funcionário, cargo e atribuição de acesso. A base ver
 - **Segurança:** menus, painéis, pesquisa e botões apenas para ações autorizadas; validar servidor, RLS, projeções e armazenamento privado. Não vazar valores em rede, URLs, cache ou consultas diretas. MFA individual; preferência por passkeys com PIN/biometria nativa do dispositivo condicionada a estabilidade, compatibilidade e validação do Supabase; TOTP permanece alternativa. Nunca coletar senha/PIN do dispositivo ou compartilhar contas. Sessões persistentes com duração controlada e revogação. Definir recuperação do Administrador Geral antes de produção.
 - **Infraestrutura:** menor custo compatível com segurança, manter Next.js/Supabase, recursos gratuitos enquanto adequados ao desenvolvimento. Separar desenvolvimento e produção, avaliar hospedagem autorizada para uso comercial e plano Supabase antes da implantação. Backups de banco e arquivos separados, restauração testada. Preparar expansão e Power BI sem acesso bruto indiscriminado.
 
-**Propostas a validar:** código do perfil executivo e delegações futuras, regras de sobreposição temporal e unidades, datas de competência e fuso, medidor substituído, prorrateio/ausência de leituras e ajustes comerciais, critérios dos indicadores e rateios, classificação de anexos, duração de sessão/reautenticação, recuperação, retenção e infraestrutura. As opções técnicas não são decisões de negócio aprovadas.
+**Ainda a validar após a fase 2.3.4.** Delegações futuras, competência e fuso, troca de medidor, prorrateio, leituras ausentes, ajustes comerciais, indicadores e rateios, classificação de anexos, resultados do piloto de sessões, recuperação do Administrador Geral, retenção e infraestrutura de produção.
 
 ### Fases 2.3.2 e 2.3.3 — Supabase e segurança em 29/12/2026
 
@@ -173,7 +173,24 @@ O [inventário do Supabase e registro das correções](docs/inventario-supabase.
 - **2.3.3-B.** O proprietário retirou as permissões de execução indevidas de `public.rls_auto_enable()` (SEG-01 e SEG-02). O Security Advisor passou de dois avisos a zero. O gatilho `ensure_rls` permanece ativo. O teste funcional com uma tabela nova está pendente.
 - **2.3.3-C.** Registro documental das decisões e intervenções manuais. O painel continua demonstrativo. Convites, MFA obrigatório na aplicação, controle de sessões e políticas de negócio ainda dependem de implementação e testes.
 
-Consultar o [calendário de decisões](docs/plano-migracoes.md#quando-retomar-as-pendências) antes de fixar regras. Planejar cópias separadas do banco e dos arquivos e ensaiar a recuperação antes da aplicação. A geração e a aplicação das migrações exigem autorizações próprias.
+### Fase 2.3.4 — Decisões aprovadas em 29/12/2026
+
+O proprietário aprovou as dez decisões para adoção gradual, com base no commit `d8585b7`. A primeira entrega prevista limita-se à estrutura e às permissões do banco. Esta fase registra o planejamento. Gerar arquivos de migração e aplicá-los continuam sendo duas ações sujeitas a autorizações separadas.
+
+| ID | Decisão aprovada | Momento de adoção |
+| --- | --- | --- |
+| 01 | Atender somente à N&L, identificando a empresa nos registros para permitir expansão da frota, equipe, obras e unidades. Um produto multiempresa fica fora do escopo atual. | Fundação e identidade |
+| 02 | Preparar os esquemas privados `cadastro`, `acesso`, `auditoria` e `operacao`, além de `api` inicialmente fechado. Negar acesso por padrão, habilitar segurança por linha (RLS) na criação de cada tabela e liberar operações individualmente após testes. | Fundação e cada tabela futura |
+| 03 | Adotar `super_admin`, `proprietario`, `admin`, `financeiro`, `encarregado` e `operador`. Reservar `admin` e `financeiro` sem atribuições ou permissões operacionais até autorização futura. Nenhuma conta real nas migrações iniciais. | Catálogos |
+| 04 | Separar pessoa, histórico de cargos, conta e perfil. Permitir cadastro sem conta e no máximo uma conta por pessoa interna. Cadastrar o proprietário sem vínculo empregatício fictício. Inativar desligados preservando a autoria. | Identidade |
+| 05 | Preservar a identificação própria da frota se existente. Na ausência dela, usar códigos sequenciais permanentes como `NL-001`. Manter um identificador técnico independente de código, placa, série, marca e modelo. | Cadastro de máquinas |
+| 06 | Permitir autorizações simultâneas entre vários operadores e máquinas e turnos distintos. Impedir serviços simultâneos para o mesmo operador ou máquina e lotação física em duas obras ao mesmo tempo. Permitir transferência no mesmo dia sem sobreposição. | Vínculos e execução dos serviços |
+| 07 | Permitir várias obras ativas por encarregado e obras sem unidade na operação centralizada. O Administrador Geral gerencia substituições temporárias com início, fim, responsável e motivo. Encerrar automaticamente o acesso temporário ao fim da vigência e preservar o histórico. | Escopos e atribuições |
+| 08 | Exigir MFA individual para todos, começando por TOTP. Permitir celular e computador simultâneos, revogação e confirmação de ações críticas por até cinco minutos. Adotar os [prazos do piloto](docs/arquitetura-acesso.md#piloto-de-sessões) e validar passkeys antes de eventual adoção. | Autenticação e sessões |
+| 09 | Preservar originais e versões. Bloquear alterações e operações críticas se falhar o registro obrigatório. Auditar permissões, consultas financeiras sensíveis e exportações. Registrar recusas em canal independente. | Auditoria, antes de liberar operações |
+| 10 | Antes da primeira aplicação, fazer backup externo protegido fora do Git, separar banco e arquivos, ensaiar restauração local isolada com dados fictícios e interromper em caso de divergência. Avaliar plano Pro antes da produção. | Recuperação e implantação |
+
+O [plano de migrações](docs/plano-migracoes.md) relaciona as dependências e os ensaios futuros. As regras já aprovadas serão aplicadas quando o domínio correspondente for desenvolvido.
 
 
 ### Pendências e riscos
@@ -237,4 +254,4 @@ Os grupos de rotas organizam páginas. A autorização deve ser conferida a cada
 
 ## Decisões para a primeira entrega
 
-Validar os detalhes da matriz, o identificador de equipamento e como a empresa trata trocas de horímetro. A autorização de correção do encarregado no próprio escopo já está confirmada; o fluxo técnico de revisão continua por validar. Recomenda-se validar primeiro uma máquina fictícia com leituras de 1.200 e 1.208 horas. O painel deverá indicar 8 horas trabalhadas. Uma retificação da segunda leitura para 1.207 deverá atualizar o total para 7 horas e preservar o registro original, o autor e o motivo.
+Confirmar se a frota já utiliza códigos próprios antes de aplicar a decisão 05. Validar as delegações futuras da matriz e o tratamento das trocas de horímetro. A autorização de correção do encarregado no próprio escopo já está confirmada; o fluxo técnico de revisão continua por validar. Recomenda-se validar primeiro uma máquina fictícia com leituras de 1.200 e 1.208 horas. O painel deverá indicar 8 horas trabalhadas. Uma retificação da segunda leitura para 1.207 deverá atualizar o total para 7 horas e preservar o registro original, o autor e o motivo.

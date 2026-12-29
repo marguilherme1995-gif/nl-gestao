@@ -2,6 +2,8 @@
 
 **Situação na fase 2.3.3-C, em 29/12/2026.** O [inventário e as correções SEG-01 a SEG-03](inventario-supabase.md) foram verificados em desenvolvimento. Nenhuma migração foi gerada, aplicada ou testada. A aprovação do desenho, a autorização para gerar arquivos e a autorização para aplicá-los são etapas distintas.
 
+**Fase 2.3.4, 29/12/2026.** As [dez decisões aprovadas](../PROJECT.md#fase-234--decisões-aprovadas-em-29122026) entram gradualmente, conforme as dependências abaixo. A primeira entrega planejada se limita à etapa 1. Nenhuma migração foi gerada, aplicada ou testada nesta revisão.
+
 **Preservação das correções.** As intervenções manuais não serão reproduzidas automaticamente pelo histórico de migrações. Antes de avançar em cada ambiente, confirmar o cadastro público fechado no Auth, a ausência de execução por `PUBLIC`, `anon` e `authenticated` na função `public.rls_auto_enable()` e a integridade do gatilho `ensure_rls`. Investigar divergências antes de modificar objetos. Validar o gatilho com tabela de teste em ambiente isolado autorizado e repetir o Security Advisor após mudanças de privilégios.
 
 Ler o [modelo](modelagem-banco.md), o [dicionário](dicionario-dados.md) e os [45 cenários de aceitação](matriz-permissoes.md). As etapas abaixo representam dependências lógicas, sem impor um arquivo por etapa.
@@ -12,14 +14,14 @@ As decisões confirmadas de 29/12/2026 constam em [PROJECT.md](../PROJECT.md), [
 
 | Tema | Decisão confirmada | Pendência / impacto |
 | --- | --- | --- |
-| Organização | N&L atual, visão integral do Administrador Geral e visão executiva do proprietário | Empresa explícita, expansão da frota; eventual multiempresa, unidades, substitutos e código executivo candidato; admin/financeiro reservados |
-| Vínculos | Operadores internos atuam em máquinas distintas por serviço; terceiros sem conta | Exclusividade física de lotação, múltiplos responsáveis/turnos simultâneos, escopo temporal e transições |
+| Organização | Empresa única, seis perfis incluindo `proprietario`, obras sem unidade permitidas e substituições temporárias auditadas | Validar futuras delegações e verificar se existe código próprio de frota antes de usar a sequência `NL-001` |
+| Vínculos | Autorizações simultâneas permitidas, execução exclusiva por operador e máquina, lotação física exclusiva, transferências sem sobreposição no mesmo dia | Escolher o mecanismo de controle de intervalos e testar concorrência |
 | Leituras | Interno no fim de serviço, envio no dia; terceiro coleta disponível mensal/final | Fuso de obra, medidor substituído, prazo retroativo fora do dia, precisão da leitura externa e lacunas |
 | Correções | Encarregado aprova solicitação do operador, corrige os próprios e preserva o original; ajuste de fechado | Tipos de ajuste e repercussão financeira, estorno financeiro e política de revisão de privilégios (não rotina) |
 | Contratos | Mensalidade, franquia, excedentes, reajustes versionados, fechamento direto | Prorrateio, elegibilidade de horas, lacunas, contratos com diferentes máquinas e transições de vigência |
 | Combustível/manutenção | Responsabilidade separada; combustível de terceiro não é gasto N&L, documentação de avaria e cobrança | Precedência de regras por máquina/obra/contrato e procedimento de apuração |
 | Financeiro | Geral, categorias/subcategorias, centros de custo, obrigações/baixas parciais e anexos, sem integração bancária | Competência, tipos e rateios, limites de pagamento a maior, indicadores, moeda/precisão e política de estorno |
-| Autenticação | Conta individual, MFA, passkeys se validadas com TOTP alternativo, revogação e sessão controlada | Validar nível de autenticação, plano, estabilidade e compatibilidade, prazo de sessão/reautenticação, responsável pela recuperação da conta geral antes de produção |
+| Autenticação | MFA individual obrigatório, TOTP inicial, sessões simultâneas, revogação e [limites do piloto](arquitetura-acesso.md#piloto-de-sessões) | Validar o comportamento em campo, compatibilidade de passkeys e recuperação da conta geral |
 | Infraestrutura e histórico | Separação dev/prod, custo mínimo seguro, backup banco/arquivos, restauração e Power BI futuro | Hospedagem comercial, plano, retenção por classe, responsáveis e RPO/RTO, cobertura de logs, projeções e identidade Power BI |
 
 ## Quando retomar as pendências
@@ -28,8 +30,8 @@ Antes de fixar uma regra no banco, na interface ou em um cálculo, verificar se 
 
 | Antes de | Retomar com o Administrador Geral |
 | --- | --- |
-| Definir as primeiras restrições de perfis, escopos e vínculos | Código executivo, delegação, substituição, simultaneidade e transferências. O inventário de leitura pode ocorrer enquanto essas escolhas permanecem abertas. |
-| Definir as políticas de autenticação e auditoria | Experiência no celular, compatibilidade de passkeys com MFA, alternativa TOTP, duração das sessões, revogação, cobertura de logs e retenção. |
+| Definir as primeiras restrições de perfis, escopos e vínculos | Conferir o padrão de identificação usado pela frota e detalhar a representação das substituições. Manter as delegações reservadas bloqueadas. |
+| Definir as políticas de autenticação e auditoria | Testar os parâmetros aprovados no celular e computador, medir revogação, validar cobertura de registros, retenção e eventual suporte a passkeys. |
 | Validar o registro de serviços e horímetros | Fuso, troca de medidor, envio tardio e tratamento de lacunas em leituras externas. |
 | Atribuir custos de combustível e manutenção | Precedência das regras de responsabilidade e apuração de mau uso. |
 | Calcular o primeiro fechamento contratual | Mês parcial, reajuste durante a vigência, horas elegíveis, ausência de leitura e ajustes de período fechado. |
@@ -42,9 +44,9 @@ Antes de fixar uma regra no banco, na interface ou em um cálculo, verificar se 
 | Etapa | Dependências e entrega proposta | Critério para avançar |
 | --- | --- | --- |
 | 0. Inventário | Concluído em desenvolvimento. Revalidar versão, extensões, exposição, privilégios por criador, Auth, Storage e recursos de recuperação no ambiente de destino, sem consultar dados reais ou segredos | Revisar diferenças e impacto. Aprovar geração separadamente. Ensaiar recuperação antes da aplicação autorizada |
-| 1. Fronteiras | Preparar esquemas privados, proprietários, executor mínimo, escritor da trilha e privilégios padrão restritos. Manter api fechada | Usuário comum e anônimo não descobrem nem alteram fontes privadas. Conferir privilégios herdados e funções |
+| 1. Fronteiras | Preparar `cadastro`, `acesso`, `auditoria` e `operacao` privados, proprietários, executor mínimo, escritor da trilha e privilégios padrão restritos. Manter o esquema `api` fechado | Usuário comum e anônimo não descobrem nem alteram fontes privadas. Conferir privilégios herdados e funções |
 | 2. Identidade | Empresa, cargos, funcionários, histórico, contas locais e sessões. Validar FK para PK de auth.users sem modificar objetos gerenciados | Conta sem vínculo confirmado não obtém dados. Testar desligamento, expiração, tentativa de exclusão externa e preservação do ID de autoria |
-| 3. Escopo e catálogos | Unidades, obras, máquinas mínimas, escopos, perfis, permissões, perfil_permissao e tipos_evento. Preparar catálogo versionado dos cinco códigos existentes e função executiva, com nome físico e limites validados, sem atribuir pessoas | Confrontar códigos e limites com a matriz. Um cargo isolado não concede acesso |
+| 3. Escopo e catálogos | Unidades, obras, máquinas mínimas, escopos, perfis, permissões, perfil_permissao e tipos_evento. Preparar catálogo versionado dos seis perfis aprovados, sem criar contas reais ou conceder acesso aos papéis reservados | Confrontar códigos e limites com a matriz. Um cargo isolado não concede acesso |
 | 4. Decisões e evidência | Decisões, eventos, entregas e canal independente de recusas. Preparar gravação e captura de falhas antes de abrir qualquer alteração privilegiada | Simular falha e reversão, duplicidade de entrega, leitura indevida e preservação de negativas |
 | 5. Autoridade | Atribuições, exceções e fluxo de provisionamento e sucessão. Vincular a decisão, versão de acesso e evidência em uma transação | Testar inicialização única e conflito de remoções. Nesta etapa não prever identidade real em migração ou carga inicial |
 | 6. Operação | Lotações, vínculos e regras de modo com vigências. Modelar referências para regime interno/terceiro e validar chaves compostas e regras temporais | Troca de obra, configuração concorrente e limites dos intervalos passam nos testes |
@@ -73,6 +75,8 @@ Todos os ensaios são futuros, com dados sintéticos e em ambiente isolado. Para
 | D12 | Testar MFA, passkey incompatível, revogação e projeção do perfil executivo | Sem dispensa de verificação; TOTP alternativo, sessão revogada negada; proprietário consulta sem escrever |
 
 Registrar também os resultados de T01 a T45 conforme as funcionalidades existirem. Identificar o que depende de módulos futuros como pendente, sem declarar aprovação por ausência da superfície.
+
+**Condição anterior à primeira aplicação (decisão 10).** Fazer backup externo protegido, fora do Git, com cópias separadas de banco e arquivos. Ensaiar a restauração local em ambiente isolado com dados fictícios. Conferir permissões, integridade e referências entre banco e arquivos. Interromper diante de divergências. Registrar resultados sem segredos e obter autorização de aplicação. Avaliar o plano Pro antes da produção. Nenhum backup ou ensaio foi executado nesta fase.
 
 ## Aplicação, recuperação e evolução
 

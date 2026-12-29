@@ -18,7 +18,7 @@ O inventário reuniu consultas de leitura aos catálogos do PostgreSQL, ao Supab
 | Estrutura | Nenhum esquema de negócio da N&L, nenhuma tabela ou visão em `public`, nenhuma migração registrada e nenhuma Edge Function |
 | Esquemas observados além dos catálogos do PostgreSQL | `auth`, `extensions`, `graphql`, `graphql_public`, `pgbouncer`, `public`, `realtime`, `storage` e `vault` |
 | Extensões instaladas | `plpgsql` 1.0, `pg_stat_statements` 1.11, `uuid-ossp` 1.1, `pgcrypto` 1.3 e `supabase_vault` 0.3.2 |
-| Intervalos de vigência | `btree_gist` 1.7 disponível, ainda sem instalação. A escolha para controlar sobreposições depende das regras de simultaneidade |
+| Intervalos de vigência | `btree_gist` 1.7 disponível, ainda sem instalação. Avaliar a extensão para aplicar as regras aprovadas na fase 2.3.4 |
 | Data API | Esquemas selecionados no painel: `public` e `graphql_public`. Nenhuma tabela disponível, zero de uma função marcada, exposição automática de novas tabelas desligada |
 | Consultas | Caminho adicional de busca com `public` e `extensions`, limite de 1.000 linhas por resposta e conexões configuradas automaticamente |
 | Storage e Realtime | Nenhum bucket, nenhuma política em `storage` e nenhuma tabela na publicação `supabase_realtime` |
@@ -48,7 +48,7 @@ O proprietário executou as alterações no painel do projeto de desenvolvimento
 | Entrada | E-mail habilitado, login anônimo e vinculação manual desativados | Testar convite autorizado e recusa de cadastro livre em ambiente de testes |
 | Segundo fator | Aplicativo autenticador (TOTP) habilitado, máximo de 10 fatores por pessoa. SMS e passkeys desabilitados | Exigir e validar MFA no servidor e no banco. Avaliar passkeys e recuperação do Administrador Geral antes da produção |
 | Verificação inicial | Limite de 15 minutos habilitado para sessões AAL1 sujeitas à confirmação de fator | Testar o fluxo antes e depois do segundo fator |
-| Sessões | Sessão única desativada. Sem duração máxima ou limite por inatividade configurados no provedor | Definir prazos e testar revogação com token ainda válido. Os tempos sugeridos por perfil continuam em avaliação |
+| Sessões | Sessão única desativada. Sem duração máxima ou limite por inatividade configurados no provedor | Testar revogação com token ainda válido e os [limites aprovados para o piloto](arquitetura-acesso.md#piloto-de-sessões) |
 | Tokens | Acesso por 3.600 segundos, detecção de reutilização indevida habilitada e intervalo de reutilização de 10 segundos | Testar renovação e isolamento entre contas. A validade do token não limita a duração total da sessão |
 
 ## Recuperação e limites

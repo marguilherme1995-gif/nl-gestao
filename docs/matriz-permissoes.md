@@ -1,6 +1,6 @@
 # Matriz de permissões e testes — fase 2.1, revisada em 29/12/2026
 
-**Requisitos confirmados:** Administrador Geral (`super_admin`), proprietário executivo, encarregado (`encarregado`) e operador (`operador`) têm funções distintas. O proprietário consulta toda a operação e o financeiro, sem aprovações de rotina. Código candidato `proprietario`; os códigos históricos `admin` e `financeiro` continuam reservados para eventual delegação, sem pessoas atribuídas atualmente. O cargo não concede perfil. Ver [arquitetura de acesso](arquitetura-acesso.md). Esta matriz é planejamento, não autorização já implementada.
+**Requisitos confirmados:** Administrador Geral (`super_admin`), proprietário executivo, encarregado (`encarregado`) e operador (`operador`) têm funções distintas. O proprietário consulta toda a operação e o financeiro, sem aprovações de rotina. Código executivo aprovado na fase 2.3.4, `proprietario`. Os perfis `admin` e `financeiro` ficam sem atribuições ou permissões operacionais até autorização futura. O cargo não concede perfil. Ver [arquitetura de acesso](arquitetura-acesso.md). Esta matriz é planejamento, não autorização já implementada.
 
 ## Como ler
 
@@ -26,6 +26,7 @@ Cada célula limita o alcance máximo, sujeito a autorização vigente, MFA, esc
 | Cadastrar, editar, inativar máquinas | Integral | Não | Proposta: Administração | Não | Não | Não |
 | Consultar máquina, situação e localização | Integral | Executiva | Proposta: cadastro | Proposta: conciliação | Escopo | Vínculo |
 | Atribuir ou encerrar vínculo operacional | Integral | Não | Proposta: Administração | Não | Extra no escopo, a validar | Não |
+| Autorizar substituição temporária por obra e prazo | Integral, com motivo e histórico | Não | Não | Não | Não | Não |
 | Consultar horímetro, litros e ocorrências | Integral | Executiva | Proposta: operação | Proposta: conciliação | Escopo | Próprio e leitura autorizada |
 | Lançar horímetro interno | Integral | Não | Não | Não | Escopo e modo | Próprio e modo |
 | Coletar/lançar leitura de terceiro | Integral | Não | Não | Não | Escopo, disponível no fechamento | Não |
@@ -109,6 +110,15 @@ Dados fictícios. O operador O1 está na máquina M1 da obra A. O2 está na M2 d
 | T43 | Passkey não suportada, perdida ou sem nível MFA comprovado; TOTP válido | Não dispensar MFA; alternativa TOTP e recuperação assistida; jamais solicitar PIN do aparelho |
 | T44 | Avaria por mau uso documentada com cobrança/ressarcimento posterior | Separar ocorrência, responsabilidade, custo e eventual título/recebimento; nenhuma cobrança automática sem regra |
 | T45 | Contrato reajustado, fechamento com versão anterior e recebimento parcial | Preservar termos históricos; servidor usa versão aplicável, distingue fechamento, faturamento, recebível e recebimento. Encerramento operacional não confirma pagamento |
+
+### Verificações complementares da fase 2.3.4
+
+Estes ensaios futuros detalham os cenários acima. Nenhum foi executado nesta revisão.
+
+- **T09 e T38.** Testar um encarregado com duas obras e substituição em apenas uma. No fim do prazo, negar o acesso temporário com a sessão ainda aberta e preservar os demais vínculos válidos.
+- **T13, T14 e T26.** Testar celular e computador simultâneos, revogação, limites de inatividade de 30, 60 e 120 minutos conforme o perfil, duração máxima de 12 horas e expiração da confirmação crítica em cinco minutos.
+- **T19 e T20.** Interromper a gravação da evidência obrigatória e confirmar que não ocorre alteração nem entrega de dados críticos. Conferir a captura independente da recusa.
+- **T38.** Aceitar autorizações simultâneas e troca de obra no mesmo dia sem sobreposição. Recusar lotação física simultânea e serviços concorrentes para a mesma máquina ou o mesmo operador.
 
 
 Executar por interface, servidor e acesso direto com identidade comum, conforme a superfície disponível. Cobrir também papéis sem concessão, concessões expiradas e conflitos de escopo. Em consultas, RLS pode devolver conjunto vazio. Conferir ausência de linhas, campos e contagens indevidas. Em mutações negadas, conferir ausência de efeito de negócio e avaliar a evidência prevista na [arquitetura de auditoria](arquitetura-auditoria.md). Registrar versão da política, canal, resultado e evidência sanitizada. Nenhum cenário foi executado nesta fase.

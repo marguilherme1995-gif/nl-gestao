@@ -2,6 +2,8 @@
 
 **Decisões confirmadas em 29/12/2026.** Preservar autoria, original, correções, fechamentos e valores históricos. O encarregado corrige próprios registros e aprova solicitações dos operadores, registra despesas e fecha diretamente no escopo. Não exigir aprovação superior na rotina. A estrutura de captura, a governança de privilégios, a política de estornos financeiros e os prazos internos abaixo são propostas. A implementação depende de validação técnica e jurídica. Ver também [acesso](arquitetura-acesso.md) e [permissões](matriz-permissoes.md).
 
+**Decisão 09 da fase 2.3.4.** Se falhar a gravação obrigatória da evidência, cancelar a alteração e impedir a liberação de consultas críticas ou exportações. Registrar antes e depois das permissões, consultas financeiras sensíveis e autor, finalidade e alcance de cada exportação. Registrar negativas em canal independente da transação recusada. Preservar o original em cada correção por nova versão. Nenhum perfil pode excluir o histórico arbitrariamente. A escolha do mecanismo de captura e os prazos definitivos de retenção continuam em aberto.
+
 ## Poderes e controle do Administrador Geral
 
 **Aprovado.** O perfil `super_admin` pode consultar integralmente os registros de auditoria da empresa e exportar dados. Nenhum perfil da aplicação pode editar a trilha, suprimir eventos, desativar a captura ou provocar descarte arbitrário. O cargo profissional não participa dessa autorização. Correções de negócio geram novas versões. Uma inexatidão na trilha recebe evento complementar referenciando o anterior.

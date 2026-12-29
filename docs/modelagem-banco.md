@@ -4,7 +4,7 @@
 
 ## O que já foi decidido
 
-- Conta individual por integrante interno, sem contas para terceiros. Cargo independente do perfil. Preservar os códigos `super_admin`, `admin`, `financeiro`, `encarregado` e `operador`; adicionar função executiva do proprietário (código candidato `proprietario`, leitura operacional e financeira integral). Administrador e financeiro delegados ficam reservados.
+- Conta individual por integrante interno, sem contas para terceiros. Cargo independente do perfil. Preservar os códigos `super_admin`, `admin`, `financeiro`, `encarregado` e `operador`; adicionar função executiva do proprietário (código aprovado `proprietario`, leitura operacional e financeira integral). Administrador e financeiro delegados ficam reservados.
 - O Administrador Geral tem autoridade máxima na aplicação, inclusive finanças, configuração, privilégios, exportação, consulta integral da trilha e correção com histórico. Exigir MFA, reautenticação crítica e proteção do último titular. Não atribuir chaves de serviço, propriedade de tabelas ou poder de apagar a trilha.
 - Operador lança pelo celular para máquinas e serviços autorizados por vínculos temporais, nunca recebe dados financeiros. Encarregado lança e corrige dentro do escopo, decide solicitações de correção, lança despesas operacionais e fecha diretamente; sem aprovação superior. Proteger valores gerais e contratuais, permitindo a consulta aos gastos próprios necessários. Distinguir execução interna de terceiro. Preservar executor ou origem externa, autor e responsáveis pelas revisões. Permitir centralização posterior e modo híbrido. Requisitos comerciais e financeiros confirmados constam em [PROJECT.md](../PROJECT.md).
 
@@ -55,6 +55,8 @@ erDiagram
 
 ## Fronteiras de dados
 
+**Fase 2.3.4, decisões 01 e 02.** A fundação atende à N&L como empresa única, com identificação da empresa para expansão futura. Preparar apenas `cadastro`, `acesso`, `auditoria`, `operacao` e `api`. Manter os quatro primeiros privados e o último fechado até testes por operação. Os demais esquemas de negócio pertencem a módulos posteriores.
+
 | Esquema | Conteúdo proposto | Acesso |
 | --- | --- | --- |
 | `auth` | Identidades gerenciadas pelo Supabase | Referenciar exclusivamente a PK de usuários. Não expor pelo projeto |
@@ -101,7 +103,7 @@ Os requisitos são confirmados; agrupamentos, nomes, chaves e cardinalidades det
 
 | Domínio | Entidades e relações candidatas | Regras |
 | --- | --- | --- |
-| Localização e serviços | Contratante, local/obra, contrato, lotação de máquina por intervalo, serviço e responsáveis | Histórico de máquina, localização, contratante, período e responsáveis. Vínculos internos temporais independentes; operador pode atuar em máquinas distintas. Proposta: impedir lotação física incompatível no mesmo instante, validar transferências e simultaneidade |
+| Localização e serviços | Contratante, local/obra, contrato, lotação de máquina por intervalo, serviço e responsáveis | Histórico de máquina, localização, contratante, período e responsáveis. Vínculos internos temporais independentes; operador pode atuar em máquinas distintas. Permitir vínculos simultâneos e turnos distintos. Impedir lotação física em duas obras ao mesmo tempo e execução simultânea de serviços pelo mesmo operador ou máquina. Aceitar transferência no mesmo dia sem sobreposição |
 | Execução e horímetro | Serviço classificado interno/terceiro, medidor, leitura, versão e solicitação de correção | Interno: fim do serviço, envio no dia, data/hora reais. Terceiro: disponível no fechamento mensal/final, sem conta nem leituras intermediárias fabricadas. Se horário exato não disponível, guardar precisão/origem. Correção direta pelo encarregado ou decisão de solicitação do operador |
 | Ocorrências e manutenção | Ocorrência, inspeção/limpeza, necessidade, ordem de manutenção, responsabilidade, anexos | Descrição, data, autor/executor, evidências. Manutenção normal por N&L; avaria por mau uso exige apuração de responsabilidade. Separar eventual cobrança e ressarcimento |
 | Combustível | Abastecimento, regra de responsabilidade por intervalo de contrato/máquina/obra | Guardar litros, registrador, fornecedor e pagador separadamente. Só obrigação N&L entra no financeiro; consumo e responsabilidade não são despesa automaticamente |
@@ -123,4 +125,4 @@ Os requisitos são confirmados; agrupamentos, nomes, chaves e cardinalidades det
 ## Integrações futuras e decisões abertas
 
 - Power BI consumirá projeções mínimas por identidade dedicada, com revisão de exportações, acesso no relatório e retenção das cópias. Um conjunto importado precisa de controles próprios.
-- **A validar:** abrangência de unidades/obras e substituição, exclusividade de lotação e horários simultâneos, medidores e regras de leitura tardia, prorrateio/reajuste no mês e insuficiência de dados, alocações e definições dos indicadores, política financeira de estorno, recuperação do Administrador Geral, MFA/passkeys, sessões, retenção, exposição da API e anexos. Ver [plano](plano-migracoes.md).
+- **A validar:** implementação dos controles temporais, medidores e regras de leitura tardia, prorrateio/reajuste no mês e insuficiência de dados, alocações e definições dos indicadores, política financeira de estorno, recuperação do Administrador Geral, compatibilidade de passkeys, resultados do piloto de sessões, retenção, exposição da API e anexos. Ver [plano](plano-migracoes.md).
