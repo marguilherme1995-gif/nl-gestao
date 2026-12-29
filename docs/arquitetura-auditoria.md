@@ -1,6 +1,6 @@
-# Arquitetura de auditoria e retenção — fase 2.1
+# Arquitetura de auditoria e retenção — fase 2.1, revisada em 29/12/2026
 
-**Decisão aprovada.** Preservar a autoria dos registros e das correções. A estrutura de captura, os revisores e os prazos internos abaixo são propostas. A implementação depende de validação técnica e jurídica. Ver também [acesso](arquitetura-acesso.md) e [permissões](matriz-permissoes.md).
+**Decisões confirmadas em 29/12/2026.** Preservar autoria, original, correções, fechamentos e valores históricos. O encarregado corrige próprios registros e aprova solicitações dos operadores, registra despesas e fecha diretamente no escopo. Não exigir aprovação superior na rotina. A estrutura de captura, a governança de privilégios, a política de estornos financeiros e os prazos internos abaixo são propostas. A implementação depende de validação técnica e jurídica. Ver também [acesso](arquitetura-acesso.md) e [permissões](matriz-permissoes.md).
 
 ## Poderes e controle do Administrador Geral
 
@@ -14,11 +14,11 @@ Notificar um responsável independente sobre novas atribuições privilegiadas, 
 
 ## Quem fez o quê
 
-Preservar separadamente o funcionário que executou a operação, o usuário autenticado que registrou o fato e cada pessoa que solicitou, propôs ou aprovou uma correção. O banco deriva o autor da identidade verificada. Validar o executor contra a máquina, a obra e o instante do fato. Uma conta técnica tem identidade própria e deve referenciar a solicitação humana de origem quando houver.
+Preservar separadamente o funcionário que executou a operação, o usuário autenticado que registrou o fato e cada pessoa que solicitou, propôs ou aprovou uma correção. O banco deriva o autor da identidade verificada. Validar o executor interno contra a máquina, a obra e o instante do fato. Para locação operada por terceiros, separar contratante/executor externo ou origem documental da leitura; não criar usuário ou funcionário fictício. Registrar o instante real da leitura quando conhecido, a data/período e a precisão informados e a data de envio; ausência não equivale a zero nem permite inventar instante. Uma conta técnica tem identidade própria e deve referenciar a solicitação humana de origem quando houver.
 
-Exemplo fictício em modo centralizado. O1 operou M1 às 08h. E1 registrou às 10h uma leitura de 1.208 h. O1 solicitou revisão e E1 propôs 1.207 h com justificativa. A2 aprovou às 14h. O valor vigente passa a 1.207 h. O valor original, os horários, o vínculo e os responsáveis permanecem recuperáveis no histórico restrito. A troca de modo ou inativação de E1 não transfere a autoria.
+Exemplo fictício. O1 encerrou o serviço de M1 às 08h e enviou leitura de 1.208 h às 10h. O1 solicitou revisão; E1 confirmou 1.207 h com motivo às 14h no próprio escopo. O valor vigente passa a 1.207 h. Se E1 tivesse registrado a leitura original, poderia retificá-la diretamente, sem outro aprovador. O valor original, os horários, o vínculo e os responsáveis permanecem recuperáveis no histórico restrito. A troca de modo ou inativação de E1 não transfere autoria.
 
-A revisão deve apontar para a versão anterior e para o fato original. A aprovação produz uma nova versão efetiva, sem alterar o original. Guardar também solicitações rejeitadas. Para finanças, propor estorno compensatório vinculado e novo lançamento quando necessário. Separar esses fatos da telemetria de acesso para que a expiração de logs não apague o histórico de negócio.
+A revisão deve apontar para a versão anterior e para o fato original. A decisão autorizada (aprovação da solicitação ou retificação direta pelo encarregado) produz nova versão efetiva, sem alterar o original. Guardar solicitações rejeitadas. Se o fato fundamentou fechamento, preservar primeiro fechamento, versão dos termos e faturamento, registrando ajuste operacional vinculado e eventual ajuste financeiro calculado no servidor, sem dados monetários na resposta do encarregado. Para despesas, manter lançamento e retificações; para finanças, propor estorno compensatório vinculado e novo lançamento quando necessário, com política de revisão financeira a validar, distinta da rotina operacional. Separar esses fatos da telemetria de acesso para que a expiração de logs não apague o histórico de negócio.
 
 ## Eventos e fontes
 
@@ -26,12 +26,19 @@ A revisão deve apontar para a versão anterior e para o fato original. A aprova
 | --- | --- | --- |
 | Autenticação | Convite, login aceito ou recusado, MFA, troca de senha, recuperação, renovação relevante e saída | Tipo, resultado, referência pseudonimizada da sessão e origem |
 | Administração | Mudança de perfil, exceção, vínculo, modo, inativação e revogação | Solicitante, aprovador, alvo, vigência, justificativa e versão anterior e nova |
-| Operação e finanças | Inclusão, alteração de cadastro, correção, aprovação, recusa e estorno | Autor, executor quando aplicável, registro, versão, instante do fato e referência da diferença |
+| Operação e finanças | Inclusão, alteração de cadastro, correção direta, decisão de solicitação, fechamento, ajuste, reajuste contratual, despesa, baixa, recebimento e estorno | Autor, executor/origem quando aplicável, registro, versão, instante do fato, referência da diferença e motivo |
 | Consulta relevante | Finanças, dados pessoais, auditoria, histórico restrito, download, exportação e relatório em lote | Domínio, finalidade, escopo, filtros normalizados permitidos, contagem e resultado |
 | Negativa | Identidade inválida, MFA insuficiente, ação, campo ou escopo proibido, versão vencida | Ação solicitada, ator se conhecido, código interno do motivo e canal |
 | Integridade | Falha de captura, lacuna, restauração, expurgo e suspensão de descarte | Responsável, intervalo, lote, contagem e evidência de verificação |
 
 Identificar cada evento por ID único e data de servidor em UTC. Incluir origem, correlação da requisição, ação, resultado, regra aplicada e referência interna do alvo. Referenciar versões protegidas para reconstituir diferenças. Nunca copiar indiscriminadamente o antes e o depois em logs. Não gravar senhas, tokens, códigos MFA, cookies, URLs de recuperação, imagens ou corpos completos de requisições. IP e dados do dispositivo somente mediante necessidade documentada, com minimização e prazo próprio.
+
+## Regras particulares de histórico e consulta
+
+- Proteger versão inicial e versões vigentes de leitura, ocorrência, combustível, manutenção, despesa e termos de contrato. Diferenciar retificação de solicitação, correção direta e decisão. `aprovador` só existe se houver aprovação; nunca inventar autorização superior.
+- Vincular fechamento às leituras e versões efetivamente utilizadas, período e autor. Ajuste posterior referencia o fechamento original e versão corrigida. Registrar separadamente faturamento calculado no servidor, título, parcelas e baixas/estornos; guardar referência de origem para impedir recontagem. Não substituir valor faturado histórico após reajuste.
+- Documentos, fotos e comprovantes privados têm metadados, origem, classificação e trilha de acesso. O encarregado pode abrir o comprovante próprio autorizado, sem revelar preços contratuais, pagamentos gerais ou dados do financeiro. O proprietário lê projeções executivas, não recebe automaticamente a trilha de segurança. Registrar consultas financeiras sensíveis conforme a política.
+- Futuro offline deverá preservar identificador único de envio, instante declarado, recepção e decisão; sincronização revalidará escopo e duplicidade. Não há armazenamento offline nesta etapa.
 
 ## Captura confiável e proteção
 
@@ -56,7 +63,7 @@ Manter inventário das operações de tratamento separado dos logs. Por finalida
 | Leituras sensíveis e exportações | Proposta de 180 dias desde o acesso para apuração | Expurgar após revisão de incidentes e obrigações |
 | Perfis, vínculos, aprovações e histórico de negócio | Desde encerramento do vínculo, contrato ou exercício, conforme o fato | Fixar prazo por classe com jurídico e contabilidade antes do uso real. Manter referências mínimas de autoria enquanto necessárias |
 | Registro formal de incidente com dados pessoais | Para o controlador, mínimo de cinco anos desde o registro, mesmo sem comunicação, observadas obrigações adicionais aplicáveis | Guardar registro e evidências necessárias em área restrita. Reavaliar no vencimento |
-| Cópias de segurança | Proposta de rotação em 30 dias desde a cópia | Expirar cópias e reaplicar exclusões e bloqueios antes de reabrir uma restauração |
+| Cópias de segurança (banco e arquivos) | Proposta de rotação em 30 dias desde a cópia | Manter backups separados, verificar consistência referencial e testar restauração; expirar cópias e reaplicar exclusões e bloqueios antes de reabrir |
 
 Os prazos de 90, 180 e 30 dias são hipóteses de projeto. Validar obrigações específicas e condições do provedor antes de adotá-los. A regra de cinco anos refere-se ao registro de incidentes com dados pessoais, sem estendê-la automaticamente aos demais logs. Ver [Resolução CD/ANPD nº 15/2024, art. 10](https://bibliotecadigital.mj.gov.br/bitstream/1/12879/2/RES_ANPD_2024_15.html). Separar investigação de incidente da avaliação de risco e de eventual comunicação à ANPD e aos titulares.
 

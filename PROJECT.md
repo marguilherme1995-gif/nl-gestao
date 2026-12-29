@@ -1,12 +1,12 @@
 # N&L — Sistema Integrado de Gestão
 
-**N&L Locações de Máquinas Pesadas · versão 0.1.0 · diagnóstico de 28/12/2026**
+**N&L Locações de Máquinas Pesadas · versão 0.1.0 · diagnóstico de 28/12/2026 · requisitos revisados em 29/12/2026**
 
-A documentação e a arquitetura de monólito modular foram aprovadas com ressalvas. As fases 1.1 a 1.6 abrangem a preparação técnica, o versionamento e a validação em ambiente limpo. A fase 1.7 foi aprovada com o protótipo navegável e dados fictícios. A fase 2.1 documenta o planejamento de segurança aprovado e a fase 2.2 prepara a integração com Supabase. O desenvolvimento funcional aguarda autorização.
+A documentação e a arquitetura de monólito modular foram aprovadas com ressalvas. As fases 1.1 a 1.6 abrangem a preparação técnica, o versionamento e a validação em ambiente limpo. A fase 1.7 foi aprovada com o protótipo navegável e dados fictícios. A fase 2.1 documenta o planejamento de segurança aprovado e a fase 2.2 prepara a integração com Supabase. O desenvolvimento funcional aguarda autorização. A revisão complementar de 28–29/12/2026 abaixo prevalece sobre regras anteriores conflitantes; os marcos técnicos são mantidos como histórico.
 
 ## Objetivo
 
-Centralizar a gestão administrativa, operacional e financeira da frota em uma aplicação web responsiva. A equipe deverá conseguir acompanhar onde cada máquina trabalha, quantas horas operou, quanto consumiu, quando precisa de manutenção e qual resultado financeiro gerou no período. Cada indicador deverá permitir identificar os registros de origem.
+Centralizar a gestão administrativa, operacional e financeira da frota em uma aplicação web responsiva. A equipe deverá conseguir acompanhar onde cada máquina trabalha, quantas horas operou, quanto consumiu, quando precisa de manutenção e qual resultado financeiro gerou no período, além da situação consolidada de toda a empresa. Cada indicador deverá permitir identificar os registros de origem.
 
 ## Ponto de partida
 
@@ -19,7 +19,7 @@ Centralizar a gestão administrativa, operacional e financeira da frota em uma a
 | Qualidade | ESLint 10.17.0 e eslint-config-next 16.5.3 com Core Web Vitals e TypeScript |
 | Ambiente local | Node.js 26.15.1, npm 11.21.3 e Git 2.56.1.windows.2 |
 | Dependências | package-lock.json no formato 3. 13 dependências diretas após a fase 2.2 |
-| Integrações previstas | GitHub sincronizado na fase 1.4. Clientes Supabase na fase 2.2. Modelagem PostgreSQL em revisão. Vercel e Microsoft Power BI ainda previstos |
+| Integrações previstas | GitHub sincronizado na fase 1.4. Clientes Supabase na fase 2.2. Modelagem PostgreSQL em revisão. Hospedagem comercial a avaliar e Microsoft Power BI ainda previsto |
 
 A rota `/` em `src/app/page.tsx` apresenta a N&L. O botão “Acessar painel” leva à visão geral em `/painel`. O layout raiz, os estilos globais e o ícone ficam em `src/app/`. A pasta `public/` contém cinco SVGs do modelo inicial. O README ainda aponta para `app/page.tsx` e descreve o modelo do Next.js.
 
@@ -101,29 +101,17 @@ A entrada usa uma identificação tipográfica provisória e uma ilustração SV
 
 ### Fase 2.1 — Planejamento de acesso, permissões e auditoria
 
-**Aprovado pelo proprietário.** Cada funcionário terá conta individual. Operadores poderão lançar pelo celular e acessar exclusivamente as informações autorizadas das máquinas vinculadas a eles, sem acesso financeiro. Encarregados poderão lançar dentro do próprio escopo. A empresa poderá futuramente centralizar o lançamento no encarregado sem reconstruir o sistema. Preservar autoria dos fatos e das correções.
+O planejamento foi aprovado em 28/12/2026; seus requisitos vigentes são os da revisão complementar de 29/12/2026. Preservam-se conta individual, acesso mínimo, lançamento móvel, possibilidade de centralização e modo híbrido, autoria original e retificações sem sobrescrita. Cargo profissional permanece independente do perfil.
 
-**Complemento aprovado — Administrador Geral.** Os cinco perfis iniciais são Administrador Geral (`super_admin`), Administrador (`admin`), Financeiro (`financeiro`), Encarregado (`encarregado`) e Operador (`operador`). Cargo e perfil são independentes. A primeira atribuição será destinada ao responsável indicado pelo proprietário, com identidade verificada fora do repositório. Nenhum nome ou e-mail fixo define privilégios.
+O Administrador Geral (`super_admin`) tem acesso integral à empresa, administra permissões, configurações e finanças, consulta auditoria e exporta conforme controles críticos. MFA, proteção do último titular e trilha imutável na aplicação permanecem obrigatórios. O perfil não recebe privilégios técnicos de infraestrutura.
 
-O Administrador Geral tem acesso integral aos módulos administrativos, operacionais e financeiros, à auditoria e à exportação. Gerencia contas, permissões, privilégios administrativos, configurações e os três modos operacionais. Pode corrigir preservando o histórico. MFA é obrigatório para esse perfil, assim como reautenticação em ações críticas, proteção do último titular ativo e auditoria protegida das alterações de acesso. Nenhum perfil pode apagar a trilha arbitrariamente. A autoridade é da aplicação, sem chave `service_role` ou privilégios diretos de banco.
-
-**Proposto para validação.** Integrar Supabase Auth e PostgreSQL ao monólito modular. Combinar perfis, permissões configuráveis, vigência de vínculos e escopo por obra. Negar por padrão no servidor e no banco. Separar o operador responsável pelo fato do usuário que lançou, corrigiu ou aprovou. Reavaliar o painel demonstrativo antes de introduzir dados privados.
-
-| Documento | Conteúdo para decisão |
+| Documento | Referência vigente |
 | --- | --- |
-| [Arquitetura de acesso](docs/arquitetura-acesso.md) | Contas, MFA, revogação, RLS, cache e modos descentralizado, centralizado e híbrido |
-| [Matriz de permissões](docs/matriz-permissoes.md) | Cinco perfis, concessões adicionais, separação de funções e 32 cenários de aceitação |
-| [Arquitetura de auditoria](docs/arquitetura-auditoria.md) | Autoria, histórico de versões, captura de acessos e negativas, proteção e retenção |
+| [Arquitetura de acesso](docs/arquitetura-acesso.md) | Perfis, escopos, MFA, revogação, RLS, interface e modos de operação |
+| [Matriz de permissões](docs/matriz-permissoes.md) | Limites por função, segregação financeira e cenários de aceitação |
+| [Arquitetura de auditoria](docs/arquitetura-auditoria.md) | Autoria, versões, consultas sensíveis, evidência e retenção |
 
-**Decisões pendentes antes da implementação**
-
-- Proprietário e operação devem validar escopos por obra e unidade, vínculos simultâneos, distribuição dos lançamentos por tipo, contingências, prazos de fechamento e tratamento de troca de medidor.
-- Direção e financeiro devem validar os limites do administrador comum, revisores independentes, sucessão, recuperação do último titular e aprovações de correções, estornos e reaberturas.
-- TI e operação devem validar identificação individual, segundo fator para os demais perfis, método de MFA no campo, janela de reautenticação, recuperação assistida, duração das sessões, recursos e custos do plano, cobertura de logs e resposta à indisponibilidade.
-- Privacidade, jurídico e contabilidade devem validar finalidades, bases legais, prestadores, transferências, prazos por classe, descarte e responsáveis pela auditoria e resposta a incidentes.
-
-A aprovação desta fase cobre o planejamento. Ao final da fase 2.1, a aplicação era demonstrativa e não havia configuração de Supabase, autenticação, tabelas, migrações ou políticas aplicadas. Os testes de segurança descritos são futuros.
-
+Ao fim desta fase a aplicação era demonstrativa. Os testes e controles descritos permanecem futuros.
 
 ### Fase 2.2 — Integração inicial com Supabase
 
@@ -158,7 +146,25 @@ A aprovação desta fase cobre o planejamento. Ao final da fase 2.1, a aplicaç�
 - [Dicionário de dados](docs/dicionario-dados.md) — chaves, tipos, vigências, referências entre entidades, restrições e índices candidatos.
 - [Plano de migrações](docs/plano-migracoes.md) — dependências, decisões de negócio, testes de concorrência, homologação e recuperação.
 
-Mantêm-se os cinco perfis e os limites aprovados na fase 2.1. A proposta separa conta, funcionário, cargo e atribuição de acesso. Antes da implementação, validar fronteiras entre unidades e obras, simultaneidade de vínculos e perfis, períodos de lançamento, suplentes, retenção e contratos da Data API. Gerar e aplicar migrações dependem de autorizações futuras.
+O desenho separa conta, funcionário, cargo e atribuição de acesso. A base verificada da fase 2.3.1 é o commit `12ab5e2`. A revisão complementar abaixo atualiza os requisitos e amplia o modelo conceitual; nomes físicos, cardinalidades não confirmadas e detalhes técnicos continuam propostas. Não houve geração ou aplicação de SQL.
+
+### Revisão complementar de requisitos — 28–29/12/2026, antes da fase 2.3.2
+
+**Revisão documental aprovada pelo Administrador Geral em 29/12/2026.** Regras desta seção substituem as anteriores quando conflitantes. Nenhum item é anunciado como funcionalidade disponível.
+
+- **Equipe e autonomia:** três operadores internos, um encarregado, um Administrador Geral e o proprietário. O proprietário terá visão executiva de operação e finanças, sem aprovações obrigatórias de rotina. O encarregado registra, acompanha e corrige a operação, lança despesas operacionais e fecha contratos operacionalmente no escopo autorizado, sem aprovação superior caso a caso. Pode ver seus próprios registros, valores e comprovantes necessários ao trabalho, nunca caixa, lucro, faturamento ou preços contratuais. Operador tem acesso somente às máquinas e serviços autorizados, sem dados financeiros. Terceiros não recebem contas.
+- **Perfis:** manter os cinco códigos existentes; incluir capacidade executiva separada, com código candidato `proprietario`, somente leitura de operação e finanças. `admin` e `financeiro` ficam disponíveis para futura delegação, não representam novas pessoas na equipe atual. Não conceder privilégios automaticamente.
+- **Frota e operação:** vínculos temporais, sem associação permanente operador–máquina. Histórico de localização, obra, contratante, período e responsáveis. Distinguir execução interna e locação operada por terceiros. Operadores operam, inspecionam, cuidam da limpeza e relatam defeitos e ocorrências; descrição, instante, responsável e fotos podem compor o registro.
+- **Horímetros:** registro ao final de cada serviço interno, com envio permitido em qualquer momento daquele dia e instante real da leitura separado do envio. Para terceiros, encarregado coleta as leituras disponíveis no fechamento mensal ou contratual; não exigir leitura diária nem inventar medições. Operador solicita correção; encarregado pode aprová-la no escopo e corrigir próprios registros diretamente, com valor anterior, novo valor, motivo, autor e data. Retificação de período fechado gera ajuste vinculado, sem substituir o fechamento ou valor faturado originais. Offline futuro, não implementar agora.
+- **Contratos:** mensalidade fixa, franquia de horas e preço de hora excedente, vigência e condições específicas; reajustes por versão com vigência. Fechamento operacional pelo encarregado, sem revelar valores comerciais. Cálculo do faturamento no servidor; fechamento, faturamento, título a receber e recebimentos são fatos distintos.
+- **Combustível e manutenção:** distinguir registrador, fornecedor e pagador por máquina/obra/contrato. Combustível pago pela contratante não é despesa N&L. Manutenção normal a cargo da N&L, exceto avaria por mau uso; responsabilidade, provas, cobrança e eventual ressarcimento separados.
+- **Financeiro:** toda a empresa, com categorias e subcategorias personalizáveis, receitas, despesas, investimentos e outras movimentações, centros de custo e vínculos opcionais. Registrar despesas administrativas e operacionais sem vínculo obrigatório com máquina, obra ou contrato; um fato não deve virar dois lançamentos. Separar obrigações, baixas, recebimentos, pendências e parciais. Anexar comprovantes e preservar valores originais, histórico, retificações e estornos. Controle manual: sem bancos, extratos, credenciais bancárias ou movimentação de dinheiro. Distinguir faturamento, resultado operacional, resultado consolidado e fluxo de caixa; saldo calculado não é saldo bancário verificado.
+- **Segurança:** menus, painéis, pesquisa e botões apenas para ações autorizadas; validar servidor, RLS, projeções e armazenamento privado. Não vazar valores em rede, URLs, cache ou consultas diretas. MFA individual; preferência por passkeys com PIN/biometria nativa do dispositivo condicionada a estabilidade, compatibilidade e validação do Supabase; TOTP permanece alternativa. Nunca coletar senha/PIN do dispositivo ou compartilhar contas. Sessões persistentes com duração controlada e revogação. Definir recuperação do Administrador Geral antes de produção.
+- **Infraestrutura:** menor custo compatível com segurança, manter Next.js/Supabase, recursos gratuitos enquanto adequados ao desenvolvimento. Separar desenvolvimento e produção, avaliar hospedagem autorizada para uso comercial e plano Supabase antes da implantação. Backups de banco e arquivos separados, restauração testada. Preparar expansão e Power BI sem acesso bruto indiscriminado.
+
+**Propostas a validar:** código do perfil executivo e delegações futuras, regras de sobreposição temporal e unidades, datas de competência e fuso, medidor substituído, prorrateio/ausência de leituras e ajustes comerciais, critérios dos indicadores e rateios, classificação de anexos, duração de sessão/reautenticação, recuperação, retenção e infraestrutura. As opções técnicas não são decisões de negócio aprovadas.
+
+**Próxima etapa — fase 2.3.2.** O escopo inicial compreende o inventário somente leitura do Supabase de desenvolvimento e o planejamento das primeiras migrações. As pendências serão retomadas antes da primeira decisão técnica que dependa delas, conforme o [calendário de decisões](docs/plano-migracoes.md#quando-retomar-as-pendências). A geração dos arquivos SQL e sua aplicação exigem autorizações próprias. Nenhum acesso ao Supabase, dado real, credencial, código, deploy ou funcionalidade nesta revisão.
 
 
 ### Pendências e riscos
@@ -201,8 +207,8 @@ Os grupos de rotas organizam páginas. A autorização deve ser conferida a cada
 ### Dados e segurança
 
 - **Frota.** Cada máquina terá identificador estável. Leituras, abastecimentos e manutenções apontarão para ela. Guardar momento do evento e momento do registro. Validar leituras retroativas contra as vizinhas e prever troca do medidor. Uma correção deve manter o valor original consultável.
-- **Locações.** Relacionar clientes, obras e máquinas por períodos de contrato. Validar com a empresa regras de disponibilidade, transferência e cobrança por hora ou período.
-- **Financeiro.** Separar valores previstos dos pagamentos e recebimentos efetivos. Usar valores decimais exatos e transações para alterações relacionadas. Vincular custos e receitas à máquina ou ao contrato. Definir o rateio de custos compartilhados antes de calcular rentabilidade.
+- **Locações.** Relacionar contratantes, obras, máquinas e execução por períodos, separar condições comerciais versionadas, fechamento operacional e cálculo financeiro protegido. Validar disponibilidade, transferências, prorrateio e ajustes.
+- **Financeiro.** Separar valores previstos dos pagamentos e recebimentos efetivos. Usar valores decimais exatos e transações para alterações relacionadas. Permitir vínculos opcionais com máquina, obra, contrato ou centro de custo, inclusive lançamentos gerais sem esses vínculos. Definir o rateio de custos compartilhados antes de calcular rentabilidade.
 - **Acesso.** Propor Supabase Auth para sessões e políticas por linha (RLS) no PostgreSQL para limitar quais registros cada perfil pode ler ou modificar. Guardar chaves privilegiadas no servidor. Restringir documentos e fotos por vínculo e permissão. Registrar autor, ação, horário e referência do registro afetado em histórico protegido.
 - **Indicadores.** Definir fórmula, unidade, período, fonte e responsável por cada indicador. Fornecer ao Power BI visões de leitura com apenas os campos necessários. Conferir totais com os registros operacionais e financeiros.
 
@@ -218,8 +224,8 @@ Os grupos de rotas organizam páginas. A autorização deve ser conferida a cada
 | 5. Locações | Clientes, obras e contratos | Rastrear a alocação de uma máquina por período e validar conflitos |
 | 6. Finanças | Contas a pagar e receber, baixas, estornos e fluxo de caixa | Conciliar saldos previstos e realizados, incluindo baixas parciais |
 | 7. Análise | Painel administrativo, rentabilidade individual e Power BI | Reproduzir indicadores a partir de lançamentos de referência |
-| 8. Produção | Homologação, restauração de backup, monitoramento e preparação da Vercel | Validar recuperação e acessos e obter autorização antes da publicação |
+| 8. Produção | Homologação, restauração de banco e arquivos, monitoramento e avaliação de hospedagem comercial | Validar recuperação e acessos e obter autorização antes da publicação |
 
 ## Decisões para a primeira entrega
 
-Validar a matriz proposta para cadastro de máquinas e correção de leituras, qual código identifica cada equipamento e como a empresa trata trocas de horímetro. Recomenda-se validar primeiro uma máquina fictícia com leituras de 1.200 e 1.208 horas. O painel deverá indicar 8 horas trabalhadas. Uma retificação da segunda leitura para 1.207 deverá atualizar o total para 7 horas e preservar o registro original, o autor e o motivo.
+Validar os detalhes da matriz, o identificador de equipamento e como a empresa trata trocas de horímetro. A autorização de correção do encarregado no próprio escopo já está confirmada; o fluxo técnico de revisão continua por validar. Recomenda-se validar primeiro uma máquina fictícia com leituras de 1.200 e 1.208 horas. O painel deverá indicar 8 horas trabalhadas. Uma retificação da segunda leitura para 1.207 deverá atualizar o total para 7 horas e preservar o registro original, o autor e o motivo.
