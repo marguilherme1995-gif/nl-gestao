@@ -59,7 +59,7 @@ O operador de máquina e o encarregado de obra são funções operacionais. Não
 
 Manter inventário das operações de tratamento separado dos logs. Por finalidade, registrar categoria de dados, necessidade, hipótese legal aplicável, responsáveis, destinatários, local de processamento e prazo. Validar obrigações legais, execução contratual e demais fundamentos caso a caso. Avaliar legítimo interesse somente quando cabível e documentar necessidade, balanceamento e salvaguardas. Avaliar separadamente dados sensíveis, contratos com fornecedores e eventual transferência internacional. Informar funcionários sobre o uso da trilha e limitar a investigação ao objetivo informado.
 
-### Tabela de temporalidade a aprovar
+### Tabela de temporalidade
 
 | Categoria | Marco e prazo | Destino |
 | --- | --- | --- |
@@ -67,9 +67,9 @@ Manter inventário das operações de tratamento separado dos logs. Por finalida
 | Leituras sensíveis e exportações | Proposta de 180 dias desde o acesso para apuração | Expurgar após revisão de incidentes e obrigações |
 | Perfis, vínculos, aprovações e histórico de negócio | Desde encerramento do vínculo, contrato ou exercício, conforme o fato | Fixar prazo por classe com jurídico e contabilidade antes do uso real. Manter referências mínimas de autoria enquanto necessárias |
 | Registro formal de incidente com dados pessoais | Para o controlador, mínimo de cinco anos desde o registro, mesmo sem comunicação, observadas obrigações adicionais aplicáveis | Guardar registro e evidências necessárias em área restrita. Reavaliar no vencimento |
-| Cópias de segurança (banco e arquivos) | Proposta de rotação em 30 dias desde a cópia | Manter backups separados, verificar consistência referencial e testar restauração; expirar cópias e reaplicar exclusões e bloqueios antes de reabrir |
+| Cópias de segurança (banco e arquivos) | Retenção inicial de 30 dias desde a cópia, aprovada para adoção gradual em 30/12/2026 | Manter cópias separadas, verificar integridade e testar restauração. Validar a expiração e reaplicar exclusões e bloqueios antes de reabrir |
 
-Os prazos de 90, 180 e 30 dias são hipóteses de projeto. Validar obrigações específicas e condições do provedor antes de adotá-los. A regra de cinco anos refere-se ao registro de incidentes com dados pessoais, sem estendê-la automaticamente aos demais logs. Ver [Resolução CD/ANPD nº 15/2024, art. 10](https://bibliotecadigital.mj.gov.br/bitstream/1/12879/2/RES_ANPD_2024_15.html). Separar investigação de incidente da avaliação de risco e de eventual comunicação à ANPD e aos titulares.
+Os prazos de 90 e 180 dias continuam em análise. O prazo de 30 dias vale para as [cópias de segurança conforme BKP-07](copias-protegidas.md#frequência-e-metas). A expiração automática ainda não foi validada. Rever obrigações específicas e condições do provedor antes de usar dados reais. A regra de cinco anos refere-se ao registro de incidentes com dados pessoais, sem estendê-la automaticamente aos demais logs. Ver [Resolução CD/ANPD nº 15/2024, art. 10](https://bibliotecadigital.mj.gov.br/bitstream/1/12879/2/RES_ANPD_2024_15.html). Separar investigação de incidente da avaliação de risco e de eventual comunicação à ANPD e aos titulares.
 
 Ao terminar a finalidade, eliminar ou anonimizar conforme aplicável, conservando dados identificáveis somente com fundamento documentado. Pseudônimos reversíveis continuam sujeitos a proteção. Em litígio ou investigação, delimitar os registros sob preservação, motivo, responsável e revisão periódica. Após liberação, retomar o calendário. Um processo segregado deve registrar lote e contagem do descarte, incluindo réplicas e prestadores, sem perpetuar dados descartados.
 

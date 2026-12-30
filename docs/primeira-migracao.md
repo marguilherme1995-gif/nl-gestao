@@ -53,8 +53,8 @@ A primeira entrega termina com esquemas vazios. As futuras tabelas privadas deve
 
 **Posição em 30/12/2026.** F01 a F18 e F20 continuam pendentes.
 
-- **F19 parcialmente validado.** O [segundo ensaio](ambiente-local-recuperacao.md#segundo-ensaio-em-instância-nova) recuperou dados e anexos fictícios em servidor novo e isolado. As 167 linhas de referência coincidiram após os reinícios. Três papéis fictícios foram restaurados separadamente, com associação, propriedade e acessos conferidos. Falta repetir com os cinco esquemas, os quatro papéis técnicos da N&L e os demais objetos e arquivos aplicáveis quando disponíveis e autorizados.
-- **TEC-09 em aberto.** Falta testar a recuperação a partir de cópias externas independentes e protegidas, validar os privilégios do executor e concluir as [verificações dos serviços aplicáveis](ambiente-local-recuperacao.md#pendências-para-a-recuperação). Os ensaios locais não liberam a aplicação no ambiente hospedado.
+- **F19 parcialmente validado.** O [terceiro ensaio](ambiente-local-recuperacao.md#terceiro-ensaio-com-cópia-externa) recuperou os pacotes externos com a chave do pendrive. As 167 linhas de referência, os anexos, as associações, a propriedade e os acessos dos três papéis fictícios conferiram após reiniciar. Falta repetir em ambiente isolado com os cinco esquemas, os quatro papéis técnicos da N&L e os demais objetos e arquivos aplicáveis quando disponíveis e autorizados.
+- **TEC-09 em aberto.** Antes da aplicação hospedada, preparar e validar [cópias protegidas](copias-protegidas.md) do estado do destino, confirmar os privilégios do executor e concluir as [verificações dos serviços aplicáveis](ambiente-local-recuperacao.md#pendências-para-a-recuperação). O ensaio com dados fictícios não libera a aplicação.
 
 Usar ambiente isolado para criações de teste, conflitos e falhas simuladas. Após eventual aplicação autorizada, repetir no destino as conferências que só exigem leitura. Registrar ambiente, versão, papel, resultado observado e evidência sem segredos. A inspeção anterior da fase 2.3.5 serve de referência inicial.
 

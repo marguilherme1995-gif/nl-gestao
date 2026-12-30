@@ -200,9 +200,11 @@ Em 29/12/2026, o proprietário aprovou as [decisões TEC-01 a TEC-10 e os crité
 
 O [registro do ambiente local e da recuperação](docs/ambiente-local-recuperacao.md) reúne o diagnóstico, as instalações, o reparo do Docker e a operação do Supabase reduzido. O ambiente de teste fica fora do repositório. Somente o PostgreSQL 17.12 foi iniciado, com acesso local, 1 CPU e 768 MiB de RAM para o contêiner.
 
-Em 30/12/2026, dois ensaios recuperaram a mesma cópia de 12 equipamentos fictícios, 1.200 leituras e três anexos. O primeiro usou outro banco na mesma instância. O [segundo ensaio](docs/ambiente-local-recuperacao.md#segundo-ensaio-em-instância-nova) usou um servidor novo e isolado com a origem desligada. As 167 linhas de comparação coincidiram após os reinícios. Testes separados confirmaram a recuperação de três papéis fictícios, suas permissões e a propriedade dos objetos.
+Em 30/12/2026, o proprietário aprovou a adoção gradual das [30 decisões sobre cópias externas, criptografia e gestão de chaves](docs/copias-protegidas.md). O primeiro ensaio recuperou os dados em outro banco da mesma instância. O [segundo ensaio](docs/ambiente-local-recuperacao.md#segundo-ensaio-em-instância-nova) usou um servidor novo e isolado com a origem desligada.
 
-**F19 está parcialmente validado e TEC-09 permanece aberto.** Falta testar as estruturas da N&L e os serviços aplicáveis, proteger cópias fora do computador e ensaiar sua restauração. As [pendências de recuperação](docs/ambiente-local-recuperacao.md#pendências-para-a-recuperação) continuam condicionando a primeira aplicação remota. Gerar e aplicar migrações exigem autorizações separadas.
+O [terceiro ensaio](docs/ambiente-local-recuperacao.md#terceiro-ensaio-com-cópia-externa) recuperou 12 equipamentos fictícios, 1.200 leituras e três anexos em nova instância isolada, usando somente três pacotes cifrados do Google Drive e a chave do pendrive. As 167 linhas de referência coincidiram antes e depois do reinício. A recuperação preservou as permissões, os proprietários e as restrições de acesso.
+
+**F19 está parcialmente validado e TEC-09 permanece aberto.** Faltam os ensaios com as estruturas da N&L, a cobertura dos serviços aplicáveis e a validação das cópias do destino hospedado. Consultar as [pendências de recuperação](docs/ambiente-local-recuperacao.md#pendências-para-a-recuperação) antes de avançar. Gerar e aplicar migrações exigem autorizações separadas.
 
 ### Pendências e riscos
 

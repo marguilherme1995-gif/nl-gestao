@@ -1,8 +1,8 @@
 # Ambiente local e ensaios de recuperação
 
-**Atualizado em 30/12/2026 · Primeiro ensaio na base `644cd94` · Segundo ensaio na base `642e3d7`**
+**Atualizado em 30/12/2026 · Bases dos ensaios em ordem de execução — `644cd94`, `642e3d7` e `0850efb`**
 
-**F19 está parcialmente validado e TEC-09 permanece aberto.** A mesma cópia de dados e arquivos fictícios foi restaurada primeiro em outro banco do servidor de origem e depois em uma [instância nova e isolada](#segundo-ensaio-em-instância-nova). Os dois ensaios foram locais. Nenhuma migração da N&L foi gerada ou aplicada e o Supabase hospedado permaneceu inalterado.
+**F19 está parcialmente validado e TEC-09 permanece aberto.** Os três ensaios recuperaram dados fictícios em PostgreSQL local. O primeiro usou a mesma instância, o segundo um servidor novo e o [terceiro](#terceiro-ensaio-com-cópia-externa) outra instância nova com os pacotes do Google Drive e a chave do pendrive. Nenhuma migração da N&L foi gerada ou aplicada. O Supabase hospedado permaneceu inalterado.
 
 ## Ambiente de testes
 
@@ -95,10 +95,62 @@ As evidências ficam fora do Git em `D:\NL\ensaio-instancia-nova-20261230_082912
 1. Conferir os 20 arquivos listados em `SHA256SUMS.txt`. Consultar `RELATORIO.md` e `instancias.txt` para verificar o procedimento e o isolamento.
 2. Comparar os pares `comparacao`, `recusas`, `perfis` e `dono` com sufixos `-inicial.txt` e `-reinicio.txt`. Os arquivos de cada par foram idênticos. As 167 linhas de `comparacao-reinicio.txt` coincidiram com `comparacao-validada.txt` do primeiro ensaio.
 
+## Criptografia local e cópia externa
+
+Em 30/12/2026, o proprietário aprovou a adoção gradual das [decisões BKP, CRIP e CHV](copias-protegidas.md). As duas cópias da chave privada de desenvolvimento, protegidas por frase-senha, passaram por testes individuais. O ensaio local de criptografia usou a cópia do SSD e a recuperação externa usou a do pendrive.
+
+**CRIP-09.** O age 1.4.0 cifrou três pacotes com a chave pública de desenvolvimento. A abertura local em memória reproduziu os originais byte a byte, com SHA-256 idêntico. Os 23 arquivos dos manifestos dos ensaios anteriores passaram na verificação antes e depois. O teste de criptografia precedeu o envio e não envolveu uma nova restauração de banco.
+
+| Pacote | Conteúdo fictício | Entradas | Bytes cifrados |
+| --- | --- | ---: | ---: |
+| `banco.zip.age` | Cópia lógica principal e duas cópias auxiliares para testar privilégios e propriedade | 3 | 24.331 |
+| `anexos.zip.age` | Arquivos de texto vinculados aos equipamentos | 3 | 2.200 |
+| `auxiliares.zip.age` | Catálogo, definições e inventário de papéis, referências de comparação e manifesto interno | 9 | 14.834 |
+| **Total** | | **15** | **41.365** |
+
+Os pacotes originais somavam 36.388 bytes. A cifragem levou 33,63 ms com pico de 7,12 MiB de RAM. A abertura local levou 48,155 s incluindo a digitação, com 1,719 s de CPU e pico de 265,05 MiB. O manifesto local do CRIP-09 cobre oito arquivos.
+
+**Transferência.** Somente os três pacotes cifrados seguiram para o Google Drive, em pastas separadas por finalidade dentro do mesmo ensaio de desenvolvimento. Os hashes SHA-256 e os tamanhos conferiram após o envio. As seis pastas e os três arquivos estavam restritos ao proprietário, sem acesso público ou por link. As permissões foram reconferidas na recuperação. A identidade privada, a frase-senha e os arquivos abertos permaneceram fora do Drive.
+
+## Terceiro ensaio com cópia externa
+
+**Resultado em 30/12/2026 — aprovado para o cenário fictício.** A recuperação usou exclusivamente os três pacotes baixados do Drive e a identidade protegida lida diretamente do pendrive. Os bancos anteriores, os pacotes originais do SSD e a identidade privada local ficaram fora da recuperação.
+
+1. Os hashes dos três downloads coincidiram com os metadados do Drive e os valores registrados no envio. O age autenticou os pacotes. As 15 entradas dos ZIPs e os 12 hashes do manifesto interno foram verificados antes da carga.
+2. A nova instância PostgreSQL 17.12 usou volume próprio inicialmente vazio, sem rede ou portas publicadas, com 1 CPU e 768 MiB. O identificador era diferente dos anteriores. Os dois bancos e os três papéis de teste estavam ausentes.
+3. A restauração dos papéis fictícios e das associações precedeu a criação dos dois bancos a partir de `template0`, com conexão pública revogada. Após conferir os três arquivos lógicos no contêiner, cada execução de `pg_restore` usou uma transação única com parada em caso de erro. A recuperação de atributos e proprietários exigiu privilégios administrativos locais.
+4. A comparação dos dados e permissões com as referências do pacote auxiliar foi repetida após reiniciar a instância.
+
+| Verificação | Resultado observado |
+| --- | --- |
+| Dados e referências | 12 equipamentos, 1.200 leituras, três registros de anexos e três arquivos. Nenhuma leitura ou anexo órfão. Os hashes dos anexos conferiram com o banco |
+| Estrutura e conteúdo | 167 de 167 linhas idênticas, incluindo hashes das tabelas, colunas, restrições, índices, sequências, proprietários, políticas e privilégios |
+| Segurança por linha | RLS ativa nas três tabelas. `authenticated` viu seis equipamentos do setor A e nenhum do B |
+| Acessos negados | Quatro recusas com `42501`. `anon` não leu equipamentos. `authenticated` não leu medições nem alterou equipamentos. O usuário fictício não inseriu registros na tabela auxiliar |
+| Integridade | Referência inexistente, horas negativas e código duplicado foram recusados com `23503`, `23514` e `23505`. Os testes de escrita foram revertidos |
+| Papéis e propriedade | Os três papéis recuperados permaneceram sem login ou poderes administrativos. Leitura herdada, propriedade dos objetos e restrições de escrita conferiram. Os atributos e as associações gerenciados coincidiram com a referência |
+| Persistência | Identificador da instância preservado. Cinco pares de resultados idênticos antes e depois do reinício, cobrindo comparação geral, recusas, perfis, propriedade e papéis gerenciados |
+
+### Desempenho do terceiro ensaio
+
+| Etapa | Medição |
+| --- | --- |
+| Preparo do contêiner até ficar saudável | 6,191 s |
+| Descriptografia concluída, incluindo três digitações | 44,057 s decorridos, 1,844 s de CPU e pico de 264,91 MiB de RAM do age |
+| Carga dos bancos e papéis, incluindo cópia e conferência dos arquivos | 1,660 s, dos quais 0,391 s nas três chamadas de `pg_restore` |
+| CPU do contêiner durante a carga | 0,721 s |
+| Validação inicial, reinício e nova validação | 1,554 s, 5,791 s e 1,724 s, respectivamente |
+| Pico de memória do contêiner até a primeira validação | 241,23 MiB incluindo cache, sem eventos de falta de memória |
+
+O Windows inicialmente não reconheceu o pendrive. Após a reconexão, o dispositivo estava saudável. A primeira tentativa de abertura terminou antes da extração, sem causa confirmada. A segunda foi concluída. As medições excluem a tentativa interrompida, a espera pelo dispositivo e a transferência completa. A conferência dos papéis gerenciados foi separada. Esses tempos não demonstram o cumprimento do RTO.
+
+**Encerramento e evidências.** O contêiner terminou com código zero, o volume foi preservado e o Docker Desktop foi encerrado. O relatório local e o manifesto do terceiro ensaio cobrem 43 arquivos fora do Git. O material extraído inclui dados fictícios em aberto em área de acesso restrito. Os originais e as evidências dos ensaios anteriores foram preservados.
+
 ## Pendências para a recuperação
 
 - **F19 — validação parcial.** Repetir a restauração isolada com as estruturas da N&L quando disponíveis e autorizadas. Conferir papéis, associações, proprietários, privilégios, políticas, referências e arquivos aplicáveis com dados fictícios. Validar as permissões necessárias ao executor.
-- **TEC-09 — em aberto.** O segundo SSD está no mesmo computador. Manter cópias independentes e protegidas fora da máquina e do Git, separando banco e arquivos. Testar a restauração dessas cópias. Confirmar a criptografia e definir responsáveis, periodicidade, retenção, perda tolerável e prazo de recuperação.
+- **TEC-09 — em aberto.** A recuperação externa foi comprovada para os pacotes fictícios. Antes da primeira aplicação hospedada, conferir o inventário do destino, preparar e validar as cópias externas protegidas do estado anterior à mudança, separar banco e arquivos e verificar os privilégios do executor. Interromper diante de divergência.
+- **Operação e chaves.** Confirmar a guarda física e a contingência de acesso com o proprietário. Testar a rotina de cópias, a expiração e as [metas por ambiente](copias-protegidas.md#frequência-e-metas). Ainda falta proteger uma cópia dos dados contra alterações ou mantê-la desconectada. Os três ensaios usaram o mesmo computador.
 - **Ambiente hospedado.** Os ensaios cobriram anexos locais. Antes de qualquer aplicação remota, validar os serviços aplicáveis, incluindo Auth, revogação de sessões e Storage. Reconferir SEG-01 a SEG-03 e comparar o destino com o [inventário do Supabase](inventario-supabase.md).
 - **Estação de trabalho.** Permanecem pendentes a investigação da falha de driver do Windows, do controlador multimídia e da atualização dos certificados do Secure Boot.
 - **Primeira migração.** F01 a F18 e F20 permanecem pendentes. O ensaio parcial não libera a aplicação. Seguir os [critérios de aceitação](primeira-migracao.md#critérios-de-aceitação) e o [plano de migrações](plano-migracoes.md). A geração e a aplicação exigem autorizações separadas.

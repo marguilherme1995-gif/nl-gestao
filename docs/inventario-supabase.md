@@ -55,7 +55,7 @@ O proprietário executou as alterações no painel do projeto de desenvolvimento
 
 Na data do levantamento, o plano Free indicava 500 MB de banco, 1 GB de arquivos, um dia de logs da API e do banco e 24 horas de auditoria do Auth. Os controles avançados de sessão e os recursos de backup gerenciado e recuperação para um instante específico não estavam disponíveis no plano. Rever [limites do plano](https://supabase.com/pricing) e [sessões](https://supabase.com/docs/guides/auth/sessions) antes da produção.
 
-Planejar cópias externas do banco e dos arquivos separadamente. O [backup do banco](https://supabase.com/docs/guides/platform/backups) inclui metadados do Storage, mas os arquivos precisam de cópia própria. Ainda faltam definir responsáveis, periodicidade, retenção, perda tolerável e tempo de recuperação. Não houve backup ou ensaio de restauração nesta fase.
+O [backup do banco](https://supabase.com/docs/guides/platform/backups) inclui metadados do Storage, mas os arquivos precisam de cópia própria. O levantamento inicial não incluiu backup do projeto hospedado. Em 30/12/2026, o proprietário aprovou a adoção gradual das [decisões de cópia e recuperação](copias-protegidas.md). Confirmar os responsáveis operacionais e validar a frequência, a retenção e as metas no destino antes de depender dessa rotina.
 
 ## Conferência de leitura da fase 2.3.5
 
@@ -65,9 +65,9 @@ O gatilho `ensure_rls` estava ativo e os papéis `anon` e `authenticated` contin
 
 ## Antes das primeiras migrações
 
-**Separação de ambientes em 30/12/2026.** Os dois ensaios usaram apenas o PostgreSQL local, na versão registrada neste inventário. O [segundo ensaio](ambiente-local-recuperacao.md#segundo-ensaio-em-instância-nova) usou uma instância nova e isolada. Não houve conexão ao projeto hospedado, cópia do banco remoto ou de objetos do Storage, nem validação de Auth ou revogação de sessões.
+**Separação de ambientes em 30/12/2026.** Os três ensaios restauraram bancos fictícios em PostgreSQL local, na versão registrada neste inventário. A fonte do [terceiro ensaio](ambiente-local-recuperacao.md#terceiro-ensaio-com-cópia-externa) foi o conjunto de pacotes cifrados do Google Drive. Os anexos eram arquivos locais. Não houve conexão ao projeto hospedado, cópia do banco remoto ou de objetos do Storage, nem validação de Auth ou revogação de sessões.
 
-Na recuperação auxiliar dos papéis fictícios, `postgres` não pôde aplicar todos os atributos globais. A transação foi revertida e o teste foi concluído com apoio de `supabase_admin` local. A permissão para criar papéis observada na fase 2.3.5 não comprova que o executor hospedado possa restaurar esses atributos. Conferir os privilégios disponíveis no destino sem presumir acesso administrativo equivalente.
+No segundo ensaio, `postgres` não pôde aplicar todos os atributos globais dos papéis fictícios. A transação foi revertida e o teste foi concluído com apoio de `supabase_admin` local. O terceiro ensaio também usou privilégios administrativos locais. A permissão para criar papéis observada na fase 2.3.5 não comprova que o executor hospedado possa restaurar esses atributos. Conferir os privilégios disponíveis no destino sem presumir acesso administrativo equivalente.
 
 1. Comparar o ambiente de destino com este registro. As correções manuais não constam do histórico de migrações. Conferir separadamente o Auth e as permissões da função, inclusive após restauração ou criação de ambiente. Se o gatilho estiver ausente ou diferente, investigar antes de prosseguir.
 2. Em ensaio isolado autorizado, confirmar a ativação automática de RLS em nova tabela de teste de `public`, conferir os privilégios efetivos e repetir o Security Advisor. Testar as tabelas privadas de forma independente.
