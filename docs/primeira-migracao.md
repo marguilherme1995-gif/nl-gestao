@@ -51,7 +51,10 @@ A primeira entrega termina com esquemas vazios. As futuras tabelas privadas deve
 
 ## Critérios de aceitação
 
-**Posição em 30/12/2026.** F01 a F18 e F20 estão pendentes. O [ensaio local de recuperação](ambiente-local-recuperacao.md#ensaio-de-30122026) validou parte de F19 com dados fictícios. A restauração usou papéis já presentes na mesma instância. A recuperação em servidor novo e a validação das estruturas futuras da N&L continuam pendentes. TEC-09 permanece aberto.
+**Posição em 30/12/2026.** F01 a F18 e F20 continuam pendentes.
+
+- **F19 parcialmente validado.** O [segundo ensaio](ambiente-local-recuperacao.md#segundo-ensaio-em-instância-nova) recuperou dados e anexos fictícios em servidor novo e isolado. As 167 linhas de referência coincidiram após os reinícios. Três papéis fictícios foram restaurados separadamente, com associação, propriedade e acessos conferidos. Falta repetir com os cinco esquemas, os quatro papéis técnicos da N&L e os demais objetos e arquivos aplicáveis quando disponíveis e autorizados.
+- **TEC-09 em aberto.** Falta testar a recuperação a partir de cópias externas independentes e protegidas, validar os privilégios do executor e concluir as [verificações dos serviços aplicáveis](ambiente-local-recuperacao.md#pendências-para-a-recuperação). Os ensaios locais não liberam a aplicação no ambiente hospedado.
 
 Usar ambiente isolado para criações de teste, conflitos e falhas simuladas. Após eventual aplicação autorizada, repetir no destino as conferências que só exigem leitura. Registrar ambiente, versão, papel, resultado observado e evidência sem segredos. A inspeção anterior da fase 2.3.5 serve de referência inicial.
 

@@ -200,7 +200,9 @@ Em 29/12/2026, o proprietário aprovou as [decisões TEC-01 a TEC-10 e os crité
 
 O [registro do ambiente local e da recuperação](docs/ambiente-local-recuperacao.md) reúne o diagnóstico, as instalações, o reparo do Docker e a operação do Supabase reduzido. O ambiente de teste fica fora do repositório. Somente o PostgreSQL 17.12 foi iniciado, com acesso local, 1 CPU e 768 MiB de RAM para o contêiner.
 
-Em 30/12/2026, o ensaio recuperou 12 equipamentos fictícios, 1.200 leituras e três anexos com integridade e permissões equivalentes. **F19 está parcialmente validado.** Os dois bancos compartilharam a mesma instância e os papéis globais. Faltam a recuperação em instância nova, a cópia protegida fora do computador e as demais [pendências de recuperação](docs/ambiente-local-recuperacao.md#pendências-para-a-recuperação). TEC-09 continua aberto. A geração de migrações e a aplicação no banco dependem de autorizações próprias.
+Em 30/12/2026, dois ensaios recuperaram a mesma cópia de 12 equipamentos fictícios, 1.200 leituras e três anexos. O primeiro usou outro banco na mesma instância. O [segundo ensaio](docs/ambiente-local-recuperacao.md#segundo-ensaio-em-instância-nova) usou um servidor novo e isolado com a origem desligada. As 167 linhas de comparação coincidiram após os reinícios. Testes separados confirmaram a recuperação de três papéis fictícios, suas permissões e a propriedade dos objetos.
+
+**F19 está parcialmente validado e TEC-09 permanece aberto.** Falta testar as estruturas da N&L e os serviços aplicáveis, proteger cópias fora do computador e ensaiar sua restauração. As [pendências de recuperação](docs/ambiente-local-recuperacao.md#pendências-para-a-recuperação) continuam condicionando a primeira aplicação remota. Gerar e aplicar migrações exigem autorizações separadas.
 
 ### Pendências e riscos
 

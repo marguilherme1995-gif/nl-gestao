@@ -59,7 +59,7 @@ Ativar RLS ao criar cada tabela privada e manter acesso negado até suas políti
 
 ## Ensaios obrigatórios propostos
 
-Todos os ensaios são futuros, com dados sintéticos e em ambiente isolado. Para cada execução, registrar versão, papel, ação, escopo, resultado esperado e obtido e referência de evidência sanitizada. Não validar RLS apenas com proprietário ou chave de serviço.
+Os casos D01 a D12 serão ensaiados com dados sintéticos em ambiente isolado. Para cada execução, registrar versão, papel, ação, escopo, resultado esperado e obtido e referência de evidência sanitizada. Não validar RLS apenas com proprietário ou chave de serviço.
 
 | Caso | Procedimento de teste | Resultado esperado |
 | --- | --- | --- |
@@ -80,7 +80,9 @@ Registrar também os resultados de T01 a T45 conforme as funcionalidades existir
 
 **Condição anterior à primeira aplicação (decisão 10).** Fazer backup externo protegido, fora do Git, com cópias separadas de banco e arquivos. Ensaiar a restauração local em ambiente isolado com dados fictícios. Conferir permissões, integridade e referências entre banco e arquivos. Interromper diante de divergências. Registrar resultados sem segredos e obter autorização de aplicação. Avaliar o plano Pro antes da produção.
 
-**Avanço em 30/12/2026.** O [ensaio preliminar](ambiente-local-recuperacao.md) recuperou dados e anexos fictícios em outro banco da mesma instância. O próximo ensaio deverá partir de uma instância isolada nova, validar os papéis e as concessões e confrontar o resultado com a origem. Manter pendentes as verificações específicas de Auth, Storage e dos objetos da fundação até que estejam disponíveis. A cópia no segundo SSD ainda depende de proteção externa independente.
+**Avanço em 30/12/2026.** Após a restauração em outro banco da mesma instância, o [segundo ensaio](ambiente-local-recuperacao.md#segundo-ensaio-em-instância-nova) recuperou a mesma cópia em servidor novo e isolado. Dados, arquivos e permissões coincidiram com a referência após os reinícios. A recuperação separada de três papéis fictícios exigiu privilégios administrativos locais.
+
+**F19 parcial e TEC-09 em aberto.** Preparar cópias protegidas fora do computador e testar a recuperação a partir delas. Quando as estruturas da fundação estiverem disponíveis e autorizadas, repetir o ensaio com seus papéis e objetos. Confirmar os privilégios do executor, a recuperação de Auth e Storage conforme aplicável e as demais [pendências](ambiente-local-recuperacao.md#pendências-para-a-recuperação) antes da aplicação remota.
 
 ## Aplicação, recuperação e evolução
 

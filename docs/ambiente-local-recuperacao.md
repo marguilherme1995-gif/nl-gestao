@@ -1,8 +1,8 @@
-# Ambiente local e ensaio de recuperação
+# Ambiente local e ensaios de recuperação
 
-**Atualizado em 30/12/2026 · Base do projeto `644cd94`**
+**Atualizado em 30/12/2026 · Primeiro ensaio na base `644cd94` · Segundo ensaio na base `642e3d7`**
 
-O ensaio recuperou os dados e arquivos fictícios em um destino vazio. **F19 está parcialmente validado e TEC-09 permanece aberto.** Os dois bancos usaram a mesma instância local. Nenhuma migração da N&L foi gerada ou aplicada. A preparação e o ensaio não modificaram o Supabase hospedado.
+**F19 está parcialmente validado e TEC-09 permanece aberto.** A mesma cópia de dados e arquivos fictícios foi restaurada primeiro em outro banco do servidor de origem e depois em uma [instância nova e isolada](#segundo-ensaio-em-instância-nova). Os dois ensaios foram locais. Nenhuma migração da N&L foi gerada ou aplicada e o Supabase hospedado permaneceu inalterado.
 
 ## Ambiente de testes
 
@@ -33,11 +33,11 @@ Com o Docker parado, os discos virtuais e as preferências foram copiados para `
 
 **Cuidado com a porta.** O primeiro contêiner criado pela CLI publicou a porta em todas as interfaces. Ele foi parado e mantido com o nome `supabase_db_nl-reduzido-inicial`, sem reinício automático. Não iniciá-lo. O contêiner ativo nos testes foi recriado com vínculo explícito ao endereço local e volume novo. Evitar recriar o ambiente com comandos genéricos da CLI que possam perder os limites e a restrição de rede.
 
-Na validação inicial, as 100 consultas de leitura passaram e a identificação da instância permaneceu igual após reiniciar o contêiner. O banco consumiu cerca de 54 MiB em repouso e 84 MiB na amostra de consultas leves. Ao final do ensaio de recuperação, o contêiner usava 107,9 MiB e não houve evento de falta de memória. Essas medições excluem o restante do Docker e do WSL. O Windows chegou a ter cerca de 625 MiB disponíveis após a preparação. Reavaliar a memória antes de ativar outros serviços.
+Na validação inicial, as 100 consultas de leitura passaram e a identificação da instância permaneceu igual após reiniciar o contêiner. O banco consumiu cerca de 54 MiB em repouso e 84 MiB na amostra de consultas leves. Ao final do primeiro ensaio, o contêiner usava 107,9 MiB e não houve evento de falta de memória. Essas medições excluem o restante do Docker e do WSL. O Windows chegou a ter cerca de 625 MiB disponíveis após a preparação. Reavaliar a memória antes de ativar outros serviços.
 
-## Ensaio de 30/12/2026
+## Primeiro ensaio na mesma instância
 
-Os bancos `ensaio_nl_origem_20261230_081548` e `ensaio_nl_destino_20261230_081548` foram criados a partir de `template0` na mesma instância, sem permissão pública de conexão. O destino estava vazio. A origem recebeu somente o esquema de teste `simulado` e dados fictícios.
+Em 30/12/2026, os bancos `ensaio_nl_origem_20261230_081548` e `ensaio_nl_destino_20261230_081548` foram criados a partir de `template0` na mesma instância, sem permissão pública de conexão. O destino estava vazio. A origem recebeu somente o esquema de teste `simulado` e dados fictícios.
 
 1. O `pg_dump` gerou uma cópia lógica em formato personalizado. Três anexos de texto foram compactados separadamente. A cópia, incluindo catálogo e compactação, levou 528 ms.
 2. As somas SHA-256 do arquivo de banco, catálogo e pacote de anexos foram conferidas antes da restauração.
@@ -63,10 +63,42 @@ Pasta restrita no segundo SSD, `D:\NL\ensaio-recuperacao-20261230_081548`. Mante
 - `SHA256SUMS.txt` permite reconferir os três arquivos de backup. As pastas `origem` e `restaurado` permitem comparar os anexos.
 - `RELATORIO.md`, `comparacao-validada.txt`, `tempo-backup-ms.txt` e `tempo-restore-ms.txt` registram resultados e tempos.
 
+## Segundo ensaio em instância nova
+
+Em 30/12/2026, o servidor do primeiro ensaio permaneceu desligado. Seu identificador foi consultado com o volume montado somente para leitura. O destino usou PostgreSQL 17.12 em volume próprio inicialmente vazio, sem rede, portas publicadas ou montagem da origem. O identificador do novo servidor era diferente do anterior e permaneceu estável após dois reinícios.
+
+Os três arquivos do backup anterior passaram na conferência SHA-256 antes e depois do ensaio. O banco `ensaio_nl_restaurado` foi criado a partir de `template0`, sem permissão pública de conexão. A cópia do arquivo lógico para o destino, a conferência do hash, a restauração com `pg_restore` em transação única e a extração dos anexos levaram **521 ms**. A medição exclui o preparo do servidor e a validação posterior. Não define o prazo de recuperação em produção.
+
+| Verificação | Resultado após a restauração e os reinícios |
+| --- | --- |
+| Comparação com a referência do primeiro ensaio | 167 linhas idênticas, incluindo colunas, índices, restrições, sequências, proprietários, políticas e privilégios efetivos |
+| Dados e arquivos | 12 equipamentos, 1.200 leituras e três registros de anexos com os mesmos hashes por tabela. Nenhuma leitura órfã. Os três arquivos coincidiram com os originais e os hashes gravados no banco |
+| RLS e acessos | RLS ativa nas três tabelas. `authenticated` viu seis equipamentos do setor A e nenhum do B. As três tentativas de acesso indevido do primeiro ensaio voltaram a ser recusadas com `42501` |
+| Integridade | Referência inexistente, horas negativas e código duplicado voltaram a ser recusados com `23503`, `23514` e `23505`, respectivamente. Os dados permaneceram intactos |
+
+### Papéis globais e propriedade
+
+A imagem já fornecia `postgres`, `anon`, `authenticated` e `service_role`. A restauração principal comprovou os acessos desses papéis no esquema `simulado`. Para testar a recuperação de papéis ausentes, o ensaio usou três papéis fictícios de origens temporárias isoladas. Suas definições foram exportadas separadamente com `pg_dumpall --roles-only --no-role-passwords` e restauradas antes dos objetos no banco auxiliar `ensaio_perfis`.
+
+- `f19_usuario` herdou de `f19_leitura` a consulta de dois registros. A inserção foi recusada e o papel não tinha permissão de atualização ou exclusão.
+- `f19_dono` recuperou a propriedade do esquema, da tabela, da sequência e do índice primário. `f19_usuario` continuou sem acesso a esse esquema e à tabela.
+- Os três papéis permaneceram sem login ou poderes administrativos. São exemplos de teste, distintos dos quatro papéis planejados para a fundação.
+
+**Limitação administrativa.** A tentativa de restaurar os atributos globais com `postgres` falhou por falta de permissão e a transação foi revertida. As operações administrativas necessárias usaram `supabase_admin` somente no destino local isolado. `postgres` permaneceu como concedente da associação. A compatibilidade com os privilégios disponíveis no ambiente hospedado continua pendente.
+
+### Recursos e evidências do segundo ensaio
+
+Com limite de 1 CPU e 768 MiB, o contêiner usava 59,45 MiB na leitura após o último reinício, sem evento de falta de memória. O contêiner `nl-f19-20261230-082912` encerrou com código zero. O volume `nl-f19-20261230-082912-dados` foi preservado e o Docker Desktop foi encerrado.
+
+As evidências ficam fora do Git em `D:\NL\ensaio-instancia-nova-20261230_082912`. A cópia principal permanece na pasta do primeiro ensaio.
+
+1. Conferir os 20 arquivos listados em `SHA256SUMS.txt`. Consultar `RELATORIO.md` e `instancias.txt` para verificar o procedimento e o isolamento.
+2. Comparar os pares `comparacao`, `recusas`, `perfis` e `dono` com sufixos `-inicial.txt` e `-reinicio.txt`. Os arquivos de cada par foram idênticos. As 167 linhas de `comparacao-reinicio.txt` coincidiram com `comparacao-validada.txt` do primeiro ensaio.
+
 ## Pendências para a recuperação
 
-- **F19 e TEC-09.** Repetir a restauração em instância nova e isolada. Validar a recuperação dos papéis globais, associações, proprietários e privilégios sem depender dos papéis preexistentes. Repetir com as estruturas da N&L quando disponíveis e autorizadas.
-- **Ambiente hospedado.** O teste não cobriu Auth, revogação de sessões, Storage ou as correções SEG-01 a SEG-03 no destino. Os anexos simulados exercitaram a cópia de arquivos locais. Validar a recuperação dos serviços aplicáveis e comparar com o [inventário do Supabase](inventario-supabase.md) antes da aplicação remota.
-- **Proteção das cópias.** O segundo SSD está no mesmo computador. Falta uma cópia externa independente e protegida. A criptografia dos volumes não foi confirmada. Definir responsáveis, periodicidade, retenção, perda tolerável e prazo de recuperação.
+- **F19 — validação parcial.** Repetir a restauração isolada com as estruturas da N&L quando disponíveis e autorizadas. Conferir papéis, associações, proprietários, privilégios, políticas, referências e arquivos aplicáveis com dados fictícios. Validar as permissões necessárias ao executor.
+- **TEC-09 — em aberto.** O segundo SSD está no mesmo computador. Manter cópias independentes e protegidas fora da máquina e do Git, separando banco e arquivos. Testar a restauração dessas cópias. Confirmar a criptografia e definir responsáveis, periodicidade, retenção, perda tolerável e prazo de recuperação.
+- **Ambiente hospedado.** Os ensaios cobriram anexos locais. Antes de qualquer aplicação remota, validar os serviços aplicáveis, incluindo Auth, revogação de sessões e Storage. Reconferir SEG-01 a SEG-03 e comparar o destino com o [inventário do Supabase](inventario-supabase.md).
 - **Estação de trabalho.** Permanecem pendentes a investigação da falha de driver do Windows, do controlador multimídia e da atualização dos certificados do Secure Boot.
 - **Primeira migração.** F01 a F18 e F20 permanecem pendentes. O ensaio parcial não libera a aplicação. Seguir os [critérios de aceitação](primeira-migracao.md#critérios-de-aceitação) e o [plano de migrações](plano-migracoes.md). A geração e a aplicação exigem autorizações separadas.
