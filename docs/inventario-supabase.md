@@ -65,6 +65,8 @@ O gatilho `ensure_rls` estava ativo e os papéis `anon` e `authenticated` contin
 
 ## Antes das primeiras migrações
 
+**Separação de ambientes em 30/12/2026.** O [ambiente reduzido e o ensaio de recuperação](ambiente-local-recuperacao.md) usaram apenas o PostgreSQL local, sem conexão ao projeto hospedado. A versão da imagem coincide com a do inventário. Os serviços, papéis e privilégios efetivos de cada destino precisam de verificação própria. O ensaio não produziu cópia do banco remoto ou de objetos do Storage.
+
 1. Comparar o ambiente de destino com este registro. As correções manuais não constam do histórico de migrações. Conferir separadamente o Auth e as permissões da função, inclusive após restauração ou criação de ambiente. Se o gatilho estiver ausente ou diferente, investigar antes de prosseguir.
 2. Em ensaio isolado autorizado, confirmar a ativação automática de RLS em nova tabela de teste de `public`, conferir os privilégios efetivos e repetir o Security Advisor. Testar as tabelas privadas de forma independente.
 3. Rever as concessões por criador, manter os esquemas de negócio privados e avaliar a futura exposição mínima de `api`. Não ampliar o acesso aos objetos gerenciados pelo Supabase.

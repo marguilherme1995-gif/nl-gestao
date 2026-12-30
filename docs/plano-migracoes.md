@@ -78,7 +78,9 @@ Todos os ensaios são futuros, com dados sintéticos e em ambiente isolado. Para
 
 Registrar também os resultados de T01 a T45 conforme as funcionalidades existirem. Identificar o que depende de módulos futuros como pendente, sem declarar aprovação por ausência da superfície.
 
-**Condição anterior à primeira aplicação (decisão 10).** Fazer backup externo protegido, fora do Git, com cópias separadas de banco e arquivos. Ensaiar a restauração local em ambiente isolado com dados fictícios. Conferir permissões, integridade e referências entre banco e arquivos. Interromper diante de divergências. Registrar resultados sem segredos e obter autorização de aplicação. Avaliar o plano Pro antes da produção. Nenhum backup ou ensaio foi executado nesta fase.
+**Condição anterior à primeira aplicação (decisão 10).** Fazer backup externo protegido, fora do Git, com cópias separadas de banco e arquivos. Ensaiar a restauração local em ambiente isolado com dados fictícios. Conferir permissões, integridade e referências entre banco e arquivos. Interromper diante de divergências. Registrar resultados sem segredos e obter autorização de aplicação. Avaliar o plano Pro antes da produção.
+
+**Avanço em 30/12/2026.** O [ensaio preliminar](ambiente-local-recuperacao.md) recuperou dados e anexos fictícios em outro banco da mesma instância. O próximo ensaio deverá partir de uma instância isolada nova, validar os papéis e as concessões e confrontar o resultado com a origem. Manter pendentes as verificações específicas de Auth, Storage e dos objetos da fundação até que estejam disponíveis. A cópia no segundo SSD ainda depende de proteção externa independente.
 
 ## Aplicação, recuperação e evolução
 

@@ -196,7 +196,11 @@ O [plano de migrações](docs/plano-migracoes.md) relaciona as dependências e o
 
 Em 29/12/2026, o proprietário aprovou as [decisões TEC-01 a TEC-10 e os critérios F01 a F20](docs/primeira-migracao.md) para `nl-gestao-dev`. A fase 2.3.6 registra a aprovação. A primeira entrega planejada limita-se a cinco esquemas vazios, quatro papéis técnicos sem login, propriedade separada da auditoria e permissões iniciais restritas. O esquema `api` continuará fechado. Tabelas, contas, extensões e funcionalidades ficam para outras etapas.
 
-O próximo passo proposto é diagnosticar o ambiente local de testes e recuperação. Os 20 ensaios estão pendentes. Instalação de ferramentas, geração de arquivos de migração e aplicação no banco dependem de autorizações próprias. A recuperação deve ser validada antes da aplicação remota.
+### Fase 2.3.7 e preparação local — 29 e 30/12/2026
+
+O [registro do ambiente local e da recuperação](docs/ambiente-local-recuperacao.md) reúne o diagnóstico, as instalações, o reparo do Docker e a operação do Supabase reduzido. O ambiente de teste fica fora do repositório. Somente o PostgreSQL 17.12 foi iniciado, com acesso local, 1 CPU e 768 MiB de RAM para o contêiner.
+
+Em 30/12/2026, o ensaio recuperou 12 equipamentos fictícios, 1.200 leituras e três anexos com integridade e permissões equivalentes. **F19 está parcialmente validado.** Os dois bancos compartilharam a mesma instância e os papéis globais. Faltam a recuperação em instância nova, a cópia protegida fora do computador e as demais [pendências de recuperação](docs/ambiente-local-recuperacao.md#pendências-para-a-recuperação). TEC-09 continua aberto. A geração de migrações e a aplicação no banco dependem de autorizações próprias.
 
 ### Pendências e riscos
 

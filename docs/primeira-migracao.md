@@ -51,7 +51,9 @@ A primeira entrega termina com esquemas vazios. As futuras tabelas privadas deve
 
 ## Critérios de aceitação
 
-**F01 a F20 estão pendentes.** Usar ambiente isolado para criações de teste, conflitos e falhas simuladas. Após eventual aplicação autorizada, repetir no destino as conferências que só exigem leitura. Registrar ambiente, versão, papel, resultado observado e evidência sem segredos. A inspeção anterior da fase 2.3.5 serve de referência inicial.
+**Posição em 30/12/2026.** F01 a F18 e F20 estão pendentes. O [ensaio local de recuperação](ambiente-local-recuperacao.md#ensaio-de-30122026) validou parte de F19 com dados fictícios. A restauração usou papéis já presentes na mesma instância. A recuperação em servidor novo e a validação das estruturas futuras da N&L continuam pendentes. TEC-09 permanece aberto.
+
+Usar ambiente isolado para criações de teste, conflitos e falhas simuladas. Após eventual aplicação autorizada, repetir no destino as conferências que só exigem leitura. Registrar ambiente, versão, papel, resultado observado e evidência sem segredos. A inspeção anterior da fase 2.3.5 serve de referência inicial.
 
 | ID | Verificação | Resultado esperado |
 | --- | --- | --- |
