@@ -51,10 +51,14 @@ A primeira entrega termina com esquemas vazios. As futuras tabelas privadas deve
 
 ## Critérios de aceitação
 
-**Posição em 30/12/2026.** F01 a F18 e F20 continuam pendentes.
+**Posição em 31/12/2026.** F01 a F14, F17, F18 e F20 permanecem pendentes para a fundação. As simulações de falha e colisão usaram objetos fictícios. A consulta ao Security Advisor antecedeu qualquer migração.
 
-- **F19 parcialmente validado.** O [terceiro ensaio](ambiente-local-recuperacao.md#terceiro-ensaio-com-cópia-externa) recuperou os pacotes externos com a chave do pendrive. As 167 linhas de referência, os anexos, as associações, a propriedade e os acessos dos três papéis fictícios conferiram após reiniciar. Falta repetir em ambiente isolado com os cinco esquemas, os quatro papéis técnicos da N&L e os demais objetos e arquivos aplicáveis quando disponíveis e autorizados.
-- **TEC-09 em aberto.** Antes da aplicação hospedada, preparar e validar [cópias protegidas](copias-protegidas.md) do estado do destino, confirmar os privilégios do executor e concluir as [verificações dos serviços aplicáveis](ambiente-local-recuperacao.md#pendências-para-a-recuperação). O ensaio com dados fictícios não libera a aplicação.
+| Critério | Resultado comprovado | O que falta ou deve ser preservado |
+| --- | --- | --- |
+| F15 — aprovado localmente | A [reprodução de `ensure_rls`](ambiente-local-recuperacao.md#ensaio-do-gatilho-de-rls) ativou RLS nas seis tabelas criadas por `postgres` em `public`. O resultado se repetiu após reiniciar a instância. | Preservar o gatilho hospedado. Conferir o proprietário efetivo e ativar RLS explicitamente nas futuras tabelas privadas, conforme TEC-06. |
+| F16 — parcial | A [leitura do destino](inventario-supabase.md#conferência-do-gatilho-em-31122026) reconfirmou SEG-01 e SEG-02. A execução direta também foi recusada no laboratório. | Reconferir SEG-03 no Auth de `nl-gestao-dev`. A última confirmação do cadastro público fechado é de 29/12/2026. |
+| F19 — parcial | O [terceiro ensaio](ambiente-local-recuperacao.md#terceiro-ensaio-com-cópia-externa) validou os pacotes externos fictícios. O [ensaio de privilégios](ambiente-local-recuperacao.md#compatibilidade-de-privilégios) recuperou objetos com `postgres` em dois bancos da mesma instância. | Quando autorizado, restaurar em nova instância isolada os cinco esquemas e quatro papéis técnicos da N&L. Conferir associações, propriedade, privilégios padrão, acessos, dados fictícios, vínculos e arquivos aplicáveis após reinício. |
+| TEC-09 — em aberto | Há evidência de recuperação local e de acesso aos pacotes externos de ensaio. | Antes da aplicação hospedada, confirmar o executor, validar [cópias protegidas](copias-protegidas.md) do estado anterior do destino e concluir as [verificações de Auth, sessões e Storage](ambiente-local-recuperacao.md#pendências-para-a-recuperação). Interromper diante de divergência. |
 
 Usar ambiente isolado para criações de teste, conflitos e falhas simuladas. Após eventual aplicação autorizada, repetir no destino as conferências que só exigem leitura. Registrar ambiente, versão, papel, resultado observado e evidência sem segredos. A inspeção anterior da fase 2.3.5 serve de referência inicial.
 

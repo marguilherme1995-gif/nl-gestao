@@ -39,7 +39,7 @@ O proprietário executou as alterações no painel do projeto de desenvolvimento
 
 **Intervenção conjunta em SEG-01 e SEG-02.** No SQL Editor, o proprietário revogou a execução apenas dessa função de `PUBLIC`, `anon` e `authenticated`. A retirada de `PUBLIC` elimina a concessão comum a todos os papéis. O catálogo confirmou a ausência dessa concessão e a manutenção da execução pelo proprietário da função, `postgres`. O Security Advisor concluiu a nova análise com **zero erros, zero avisos e zero sugestões**.
 
-**Gatilho preservado.** A função continua do tipo `event_trigger`, com `SECURITY DEFINER`. O gatilho `ensure_rls` permanece ativo em `ddl_command_end` para `CREATE TABLE`, `CREATE TABLE AS` e `SELECT INTO`. A lógica de ativação de segurança por linha (RLS) para `public` permanece presente. A validação foi estrutural. O teste com uma tabela nova aguarda autorização em ambiente isolado. Habilitar RLS explicitamente em cada futura tabela privada.
+**Gatilho preservado.** A conferência de 29/12/2026 foi estrutural. A função do tipo `event_trigger` manteve `SECURITY DEFINER`. O gatilho `ensure_rls` permaneceu ativo em `ddl_command_end` para `CREATE TABLE`, `CREATE TABLE AS` e `SELECT INTO`. A lógica de ativação de segurança por linha (RLS) abrange `public`. Habilitar RLS explicitamente em cada futura tabela privada.
 
 ## Autenticação e sessões
 
@@ -63,6 +63,18 @@ Na base `6474c32`, o ambiente de desenvolvimento estava saudável, com PostgreSQ
 
 O gatilho `ensure_rls` estava ativo e os papéis `anon` e `authenticated` continuavam sem execução da função associada. A confirmação de SEG-03 vem da fase 2.3.3-A. Revalidar os três controles no destino antes de avançar. A fase 2.3.6 apenas documenta essas evidências.
 
+## Conferência do gatilho em 31/12/2026
+
+O catálogo de `nl-gestao-dev` foi consultado somente em leitura, antes e depois do [ensaio local de F15](ambiente-local-recuperacao.md#ensaio-do-gatilho-de-rls). As duas leituras coincidiram. O projeto continuou sem tabelas ou visões em `public` e o Security Advisor não apontou alertas em nenhuma das consultas.
+
+| Controle | Evidência do destino |
+| --- | --- |
+| Gatilho | `ensure_rls` ativo para os três comandos registrados em 29/12. `postgres` é proprietário do gatilho e de `public.rls_auto_enable()`. A função usa `SECURITY DEFINER` e caminho de busca `pg_catalog, pg_temp`. |
+| SEG-01 e SEG-02 | `PUBLIC` sem concessão de execução. `anon`, `authenticated` e `service_role` sem execução efetiva. `postgres` manteve a execução. |
+| SEG-03 | O ensaio não consultou o Auth. A última confirmação do cadastro público fechado ocorreu em 29/12/2026. Reconferir esse controle para concluir F16. |
+
+**Limite da evidência.** F15 foi aprovado na reprodução local para criações por `postgres`. As seis tabelas de teste foram criadas apenas no laboratório. A imagem local de mesma versão veio sem o gatilho e a função. Em outra instância, comparar os objetos e seus proprietários antes de contar com a ativação automática.
+
 ## Antes das primeiras migrações
 
 **Separação de ambientes em 30/12/2026.** Os três ensaios restauraram bancos fictícios em PostgreSQL local, na versão registrada neste inventário. A fonte do [terceiro ensaio](ambiente-local-recuperacao.md#terceiro-ensaio-com-cópia-externa) foi o conjunto de pacotes cifrados do Google Drive. Os anexos eram arquivos locais. Não houve conexão ao projeto hospedado, cópia do banco remoto ou de objetos do Storage, nem validação de Auth ou revogação de sessões.
@@ -70,6 +82,6 @@ O gatilho `ensure_rls` estava ativo e os papéis `anon` e `authenticated` contin
 No segundo ensaio, `postgres` não pôde aplicar todos os atributos globais dos papéis fictícios. A transação foi revertida e o teste foi concluído com apoio de `supabase_admin` local. O terceiro ensaio também usou privilégios administrativos locais. A permissão para criar papéis observada na fase 2.3.5 não comprova que o executor hospedado possa restaurar esses atributos. Conferir os privilégios disponíveis no destino sem presumir acesso administrativo equivalente.
 
 1. Comparar o ambiente de destino com este registro. As correções manuais não constam do histórico de migrações. Conferir separadamente o Auth e as permissões da função, inclusive após restauração ou criação de ambiente. Se o gatilho estiver ausente ou diferente, investigar antes de prosseguir.
-2. Em ensaio isolado autorizado, confirmar a ativação automática de RLS em nova tabela de teste de `public`, conferir os privilégios efetivos e repetir o Security Advisor. Testar as tabelas privadas de forma independente.
+2. Conferir as associações e os privilégios efetivos do executor no destino. O [ensaio de privilégios](ambiente-local-recuperacao.md#compatibilidade-de-privilégios) recuperou objetos com herança temporária em laboratório. Confirmar a compatibilidade com os proprietários da fundação e repetir o Security Advisor após alterações autorizadas.
 3. Rever as concessões por criador, manter os esquemas de negócio privados e avaliar a futura exposição mínima de `api`. Não ampliar o acesso aos objetos gerenciados pelo Supabase.
 4. Seguir o [plano de migrações](plano-migracoes.md) e o [calendário de decisões](plano-migracoes.md#quando-retomar-as-pendências). Ensaiar a recuperação antes de aplicar mudanças. A geração e a aplicação de migrações dependem de autorizações separadas.

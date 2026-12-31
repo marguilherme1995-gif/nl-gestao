@@ -170,7 +170,7 @@ O [inventário do Supabase e registro das correções](docs/inventario-supabase.
 
 - **2.3.2.** Inventário de leitura concluído no único projeto atual, `nl-gestao-dev`, exclusivo para desenvolvimento e testes com dados fictícios. Manter o plano Free enquanto adequado. Reservar `nl-gestao-prod` para o sistema oficial, com criação futura autorizada separadamente. O planejamento das migrações permanece documental.
 - **2.3.3-A.** O proprietário desativou o cadastro público no Auth (SEG-03). A confirmação de e-mail continua exigida.
-- **2.3.3-B.** O proprietário retirou as permissões de execução indevidas de `public.rls_auto_enable()` (SEG-01 e SEG-02). O Security Advisor passou de dois avisos a zero. O gatilho `ensure_rls` permanece ativo. O teste funcional com uma tabela nova está pendente.
+- **2.3.3-B.** O proprietário retirou as permissões de execução indevidas de `public.rls_auto_enable()` (SEG-01 e SEG-02). O Security Advisor passou de dois avisos a zero. A conferência estrutural confirmou que o gatilho `ensure_rls` continuou ativo. O [ensaio funcional local](docs/ambiente-local-recuperacao.md#ensaio-do-gatilho-de-rls) ocorreu em 31/12/2026.
 - **2.3.3-C.** Registro documental das decisões e intervenções manuais. O painel continua demonstrativo. Convites, MFA obrigatório na aplicação, controle de sessões e políticas de negócio ainda dependem de implementação e testes.
 
 ### Fase 2.3.4 — Decisões aprovadas em 29/12/2026
@@ -204,7 +204,13 @@ Em 30/12/2026, o proprietário aprovou a adoção gradual das [30 decisões sobr
 
 O [terceiro ensaio](docs/ambiente-local-recuperacao.md#terceiro-ensaio-com-cópia-externa) recuperou 12 equipamentos fictícios, 1.200 leituras e três anexos em nova instância isolada, usando somente três pacotes cifrados do Google Drive e a chave do pendrive. As 167 linhas de referência coincidiram antes e depois do reinício. A recuperação preservou as permissões, os proprietários e as restrições de acesso.
 
-**F19 está parcialmente validado e TEC-09 permanece aberto.** Faltam os ensaios com as estruturas da N&L, a cobertura dos serviços aplicáveis e a validação das cópias do destino hospedado. Consultar as [pendências de recuperação](docs/ambiente-local-recuperacao.md#pendências-para-a-recuperação) antes de avançar. Gerar e aplicar migrações exigem autorizações separadas.
+### Ensaios complementares — 30 e 31/12/2026
+
+No [ensaio de privilégios](docs/ambiente-local-recuperacao.md#compatibilidade-de-privilégios), `postgres` recuperou dois esquemas e quatro papéis fictícios sem assumir `supabase_admin`. A herança dos privilégios dos proprietários ficou limitada à transação de restauração. As 64 linhas de comparação e os 13 resultados de acesso coincidiram após reiniciar.
+
+**F15 aprovado localmente.** A reprodução do gatilho `ensure_rls` ativou a segurança por linha nas seis tabelas criadas por `postgres` em `public`. As futuras tabelas privadas exigem ativação explícita. No `nl-gestao-dev`, a conferência foi somente de leitura.
+
+**F16 e F19 parciais. TEC-09 em aberto.** Falta reconferir o cadastro público fechado no Auth, recuperar a fundação da N&L em nova instância e validar o executor, os serviços aplicáveis e as cópias protegidas do destino. Os [critérios de aceitação](docs/primeira-migracao.md#critérios-de-aceitação) detalham o que ainda depende de ensaio. Gerar e aplicar migrações exigem autorizações separadas.
 
 ### Pendências e riscos
 

@@ -82,7 +82,13 @@ Registrar também os resultados de T01 a T45 conforme as funcionalidades existir
 
 **Avanço em 30/12/2026.** Após os dois ensaios com cópias locais, o [terceiro ensaio](ambiente-local-recuperacao.md#terceiro-ensaio-com-cópia-externa) confirmou a recuperação em nova instância isolada usando os pacotes cifrados do Drive e a chave do pendrive. Os dados fictícios, arquivos, papéis e acessos coincidiram com as referências após reiniciar. A restauração de papéis e proprietários exigiu privilégios administrativos locais.
 
-**F19 parcial e TEC-09 em aberto.** Quando as estruturas da fundação estiverem disponíveis e autorizadas, repetir o ensaio com seus papéis e objetos. Antes da aplicação remota, validar as cópias externas do destino, os privilégios do executor, a recuperação de Auth e Storage conforme aplicável e as demais [pendências](ambiente-local-recuperacao.md#pendências-para-a-recuperação).
+### Resultados e próximos passos em 31/12/2026
+
+O [ensaio de privilégios](ambiente-local-recuperacao.md#compatibilidade-de-privilégios) mostrou que `postgres` conseguiu restaurar os objetos fictícios sem assumir `supabase_admin`. A herança temporária ficou restrita à transação de carga. A adoção desse procedimento na fundação depende de revisão dos direitos do executor e da separação entre os proprietários.
+
+1. **Preservar F15 e completar F16.** O [ensaio local do gatilho](ambiente-local-recuperacao.md#ensaio-do-gatilho-de-rls) passou para `postgres` em `public`. Manter a ativação explícita de RLS nas tabelas privadas. A leitura do destino reconfirmou SEG-01 e SEG-02. Falta reconferir SEG-03 no Auth.
+2. **Completar F19 quando a fundação estiver disponível e autorizada.** Recuperar os cinco esquemas e quatro papéis técnicos em nova instância isolada e comparar propriedade, associações, privilégios, dados fictícios e arquivos aplicáveis após reiniciar. Repetir as simulações de falha e colisão com a própria fundação para F17 e F18.
+3. **Concluir TEC-09 antes da primeira aplicação hospedada.** Revalidar o inventário e o executor. Preparar e validar cópias externas protegidas do estado anterior de `nl-gestao-dev`, com banco e arquivos separados. Conferir a recuperação de Auth, a revogação de sessões e o Storage conforme aplicável. Registrar limitações e interromper diante de divergências. Consultar as [pendências de recuperação](ambiente-local-recuperacao.md#pendências-para-a-recuperação).
 
 ## Aplicação, recuperação e evolução
 

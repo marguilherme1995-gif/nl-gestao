@@ -1,8 +1,8 @@
 # Ambiente local e ensaios de recuperação
 
-**Atualizado em 30/12/2026 · Bases dos ensaios em ordem de execução — `644cd94`, `642e3d7` e `0850efb`**
+**Atualizado em 31/12/2026 · Bases das três restaurações — `644cd94`, `642e3d7` e `0850efb` · Ensaios complementares — `ce64ccb`**
 
-**F19 está parcialmente validado e TEC-09 permanece aberto.** Os três ensaios recuperaram dados fictícios em PostgreSQL local. O primeiro usou a mesma instância, o segundo um servidor novo e o [terceiro](#terceiro-ensaio-com-cópia-externa) outra instância nova com os pacotes do Google Drive e a chave do pendrive. Nenhuma migração da N&L foi gerada ou aplicada. O Supabase hospedado permaneceu inalterado.
+**F15 aprovado localmente, F16 e F19 parciais, TEC-09 em aberto.** Os três primeiros ensaios recuperaram dados fictícios em PostgreSQL local. O [terceiro](#terceiro-ensaio-com-cópia-externa) usou os pacotes do Google Drive e a chave do pendrive. Os dois ensaios complementares avaliaram a [compatibilidade de privilégios](#compatibilidade-de-privilégios) e o [gatilho de RLS](#ensaio-do-gatilho-de-rls). Nenhuma migração da N&L foi gerada ou aplicada. O Supabase hospedado permaneceu inalterado.
 
 ## Ambiente de testes
 
@@ -146,11 +146,51 @@ O Windows inicialmente não reconheceu o pendrive. Após a reconexão, o disposi
 
 **Encerramento e evidências.** O contêiner terminou com código zero, o volume foi preservado e o Docker Desktop foi encerrado. O relatório local e o manifesto do terceiro ensaio cobrem 43 arquivos fora do Git. O material extraído inclui dados fictícios em aberto em área de acesso restrito. Os originais e as evidências dos ensaios anteriores foram preservados.
 
+## Compatibilidade de privilégios
+
+**30/12/2026 — recuperação local com `postgres`.** O ensaio usou dois bancos na mesma instância nova de PostgreSQL 17.12, dois esquemas e quatro papéis fictícios. O executor não assumiu `supabase_admin`. O `postgres` local tinha `BYPASSRLS` e leitura por `pg_read_all_data`. Por isso, os testes de acesso usaram papéis restritos. Ainda é preciso conferir essas capacidades e associações no executor que fará a recuperação do destino.
+
+| Etapa | Resultado e limite |
+| --- | --- |
+| Criação dos papéis | Reaplicar em bloco os atributos administrativos falhou com `42501`. Entre os atributos testados individualmente, apenas a alteração de `NOSUPERUSER` foi recusada. Para papéis novos, a criação sem login e sem herança seguida da conferência dos atributos restritivos funcionou. |
+| Separação da origem | A cópia lógica do banco e os papéis globais foram tratados separadamente. Para simular papéis ausentes na mesma instância, o ensaio renomeou apenas os quatro papéis fictícios de origem e recriou os nomes com novos identificadores. As quatro linhas de origem foram preservadas. |
+| Restauração | A carga direta falhou ao criar um tipo em esquema já transferido ao proprietário. A transação foi revertida. Uma quebra de linha no nome do banco impediu a conexão seguinte. Corrigida a transmissão, `postgres` herdou os direitos dos dois donos apenas durante a carga, em transação única. A herança foi retirada e conferida antes da confirmação. |
+| Falha e colisão | A falha induzida (`22012`) e a colisão de esquema (`42P06`) preservaram o estado anterior. Uma falha durante a herança temporária também reverteu a concessão e a tabela de teste. |
+| Comparação | As 64 linhas de comparação e os 13 resultados de acesso coincidiram na origem, na restauração e após reinício. Em cada rodada, o banco recusou 11 operações (`42501`), a RLS permitiu ao leitor ver apenas uma das duas linhas e a conferência final confirmou a retirada das associações temporárias de teste. |
+
+O teste demonstrou uma forma de recuperar objetos fictícios. A herança temporária precisa de revisão específica para o executor e os proprietários da N&L. A separação da auditoria prevista em TEC-03 continua obrigatória. A imagem local veio sem `ensure_rls` e sem a função associada, o que motivou o ensaio seguinte.
+
+## Ensaio do gatilho de RLS
+
+**31/12/2026 — F15 aprovado localmente para tabelas criadas por `postgres`.** A tabela de controle em `public` ficou sem RLS na imagem original e foi revertida. Somente no laboratório, `postgres` reproduziu `public.rls_auto_enable()` e `ensure_rls`. A definição, os proprietários, os eventos e as permissões foram comparados com o [inventário remoto](inventario-supabase.md#conferência-do-gatilho-em-31122026). No projeto hospedado houve apenas leitura.
+
+| Cenário | Resultado por rodada |
+| --- | --- |
+| Criação em `public` | RLS automática em seis de seis tabelas, sem política inicial e sem RLS forçada. Os casos cobriram tabela comum, `CREATE TABLE AS`, `SELECT INTO`, tabela particionada, partição e nome com espaços. |
+| Outros esquemas | As três tabelas privadas e a temporária ficaram fora da atuação do gatilho. A ativação explícita em uma tabela privada funcionou na mesma transação de criação. |
+| Visibilidade | O proprietário viu duas linhas por tabela consultada. Mesmo com permissões de leitura e inserção, `anon` e `authenticated` viram zero linhas nas cinco consultas sem política. Com uma política fictícia, `authenticated` viu somente a linha autorizada e `anon` continuou sem resultados. |
+| Acessos negados | Seis recusas `42501`. Para cada papel, o esquema impediu a criação de tabela, a função recusou a execução direta e a RLS bloqueou a inserção. |
+| Outro proprietário | O dono da função não herdava os direitos do criador da tabela. A tentativa de habilitar RLS falhou com `42501` e a criação foi cancelada sem deixar tabela desprotegida. |
+
+Após reiniciar, a instância manteve o identificador e os metadados do gatilho. A repetição da matriz, das recusas e do teste com outro proprietário produziu resultados idênticos. As transações de teste foram revertidas. A função e o gatilho reproduzidos permanecem no volume isolado. Ao usar uma imagem nova, conferir a presença desses objetos antes de repetir o ensaio.
+
+### Recursos e evidências dos ensaios complementares
+
+Cada ensaio usou seu próprio volume novo, sem rede nem portas publicadas, com 1 CPU, 768 MiB de RAM e até 256 MiB adicionais de swap. Ambos terminaram com saída zero, sem falta de memória, com os volumes preservados e o Docker Desktop encerrado.
+
+| Ensaio | Pico observado antes do reinício | Reinício até ficar saudável | Evidências conferidas fora do Git |
+| --- | ---: | ---: | --- |
+| Privilégios | 255,66 MiB | 5,937 s | 33 de 33 arquivos em `D:\NL\ensaio-privilegios-20261230_143256` |
+| F15 | 210,39 MiB | 5,732 s | 20 de 20 arquivos em `D:\NL\ensaio-f15-20261231_091945` |
+
+Em cada pasta restrita, comparar os arquivos com `SHA256SUMS.txt` e consultar `RELATORIO.md`. Para privilégios, comparar `base`, `volta`, `reinicio` e os resultados de acesso. Para F15, comparar os catálogos local e remoto, a matriz e as recusas antes e depois do reinício. A cópia lógica fictícia do teste de privilégios ficou sem cifragem na pasta local. A cópia levou 159 ms e a carga bem-sucedida, 192 ms. Esses tempos não medem o prazo total de recuperação.
+
 ## Pendências para a recuperação
 
-- **F19 — validação parcial.** Repetir a restauração isolada com as estruturas da N&L quando disponíveis e autorizadas. Conferir papéis, associações, proprietários, privilégios, políticas, referências e arquivos aplicáveis com dados fictícios. Validar as permissões necessárias ao executor.
+- **F16 — validação parcial.** SEG-01 e SEG-02 foram reconferidos em 31/12/2026. Confirmar no Auth de `nl-gestao-dev` que o cadastro público continua desativado (SEG-03). A última confirmação é de 29/12/2026.
+- **F19 — validação parcial.** Repetir a restauração em nova instância isolada com os cinco esquemas e os quatro papéis técnicos da N&L quando disponíveis e autorizados. Comparar associações, proprietários, privilégios padrão e efetivos, acessos, políticas, referências e arquivos aplicáveis antes e depois do reinício. Usar dados fictícios.
 - **TEC-09 — em aberto.** A recuperação externa foi comprovada para os pacotes fictícios. Antes da primeira aplicação hospedada, conferir o inventário do destino, preparar e validar as cópias externas protegidas do estado anterior à mudança, separar banco e arquivos e verificar os privilégios do executor. Interromper diante de divergência.
 - **Operação e chaves.** Confirmar a guarda física e a contingência de acesso com o proprietário. Testar a rotina de cópias, a expiração e as [metas por ambiente](copias-protegidas.md#frequência-e-metas). Ainda falta proteger uma cópia dos dados contra alterações ou mantê-la desconectada. Os três ensaios usaram o mesmo computador.
 - **Ambiente hospedado.** Os ensaios cobriram anexos locais. Antes de qualquer aplicação remota, validar os serviços aplicáveis, incluindo Auth, revogação de sessões e Storage. Reconferir SEG-01 a SEG-03 e comparar o destino com o [inventário do Supabase](inventario-supabase.md).
 - **Estação de trabalho.** Permanecem pendentes a investigação da falha de driver do Windows, do controlador multimídia e da atualização dos certificados do Secure Boot.
-- **Primeira migração.** F01 a F18 e F20 permanecem pendentes. O ensaio parcial não libera a aplicação. Seguir os [critérios de aceitação](primeira-migracao.md#critérios-de-aceitação) e o [plano de migrações](plano-migracoes.md). A geração e a aplicação exigem autorizações separadas.
+- **Primeira migração.** F01 a F14, F17, F18 e F20 permanecem pendentes para a fundação. Seguir os [critérios de aceitação](primeira-migracao.md#critérios-de-aceitação) e o [plano de migrações](plano-migracoes.md). A geração e a aplicação exigem autorizações separadas.
