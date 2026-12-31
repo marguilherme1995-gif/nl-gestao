@@ -2,7 +2,7 @@
 
 **Projeto `nl-gestao-dev` · Planejamento de 29/12/2026 sobre `6474c32` · Revisão final de 31/12/2026 sobre `c2cfa7d`**
 
-O proprietário aprovou as dez decisões técnicas da fase 2.3.5. A fase 2.3.6 registra o planejamento da [etapa 1 do plano de migrações](plano-migracoes.md#sequência-futura). Nenhum objeto foi criado, nenhum ensaio foi executado e nenhuma migração foi gerada ou aplicada nesta fase. Instalar ferramentas, gerar arquivos e aplicar mudanças exigem autorizações próprias.
+A fase 2.3.6 registrou as dez decisões técnicas aprovadas para a [etapa 1 do plano de migrações](plano-migracoes.md#sequência-futura). Em 31/12/2026, a fundação passou pela execução local e pelo [quarto ensaio de restauração](ambiente-local-recuperacao.md#quarto-ensaio-de-restauração). A aplicação em `nl-gestao-dev` continua bloqueada. Ver [critérios de aceitação](#critérios-de-aceitação).
 
 ## Decisões aprovadas
 
@@ -44,7 +44,7 @@ A primeira entrega termina com esquemas vazios. As futuras tabelas privadas deve
 
 ## Recomendações aprovadas para a primeira migração
 
-Em 31/12/2026, o proprietário aprovou MIG-01 a MIG-10. A revisão técnica concluiu que o escopo está pronto para geração mediante autorização específica. A aprovação atual cobre o planejamento e seu registro. O arquivo ainda não foi gerado.
+Em 31/12/2026, o proprietário aprovou MIG-01 a MIG-10. A geração do arquivo e a execução local receberam autorizações posteriores e separadas. Os critérios abaixo permanecem como referência para reproduzir as verificações.
 
 | ID | Decisão aprovada |
 | --- | --- |
@@ -79,8 +79,8 @@ Em 31/12/2026, o proprietário aprovou MIG-01 a MIG-10. A revisão técnica conc
 
 - Conferir propriedade, associações e permissões antes da confirmação. Após a carga, validar F01 a F14, inclusive com papéis restritos. Repetir F15 no laboratório preparado. Manter os objetos fictícios em testes reversíveis e conferir que os cinco esquemas terminam vazios.
 - Em cenários isolados, simular falha antes da confirmação (F17) e colisão (F18). Exigir ausência de alterações parciais e preservação do objeto anterior. Interromper o avanço se qualquer resultado divergir.
-- Reiniciar a instância, comparar os resultados, registrar evidências conforme MIG-09 e proteger a cópia posterior à mudança estrutural. Para F19, planejar o quarto ensaio com recuperação da fundação em outra instância nova. A herança temporária usada no [ensaio de privilégios](ambiente-local-recuperacao.md#compatibilidade-de-privilégios) exige revisão própria antes de qualquer uso na recuperação.
-- Manter F20 pendente até comparar o Security Advisor com o inventário após eventual aplicação hospedada. A execução local não autoriza mudanças em `nl-gestao-dev`. A aplicação hospedada continua bloqueada até concluir F19, TEC-09 e as demais verificações prévias e obter autorização específica.
+- Reiniciar a instância, comparar os resultados, registrar evidências conforme MIG-09 e proteger a cópia posterior à mudança estrutural. Para F19, recuperar a fundação em outra instância nova. Conferir as [permissões da função de RLS](ambiente-local-recuperacao.md#correção-das-permissões-da-função-de-rls) antes de confirmar e repetir os testes após reiniciar.
+- Manter F20 pendente até comparar o Security Advisor com o inventário após eventual aplicação hospedada. Para avançar em `nl-gestao-dev`, concluir a revisão independente, TEC-09 e as demais verificações prévias e obter autorização específica.
 
 ## Ordem de execução futura no ambiente hospedado
 
@@ -91,14 +91,19 @@ Em 31/12/2026, o proprietário aprovou MIG-01 a MIG-10. A revisão técnica conc
 
 ## Critérios de aceitação
 
-**Posição em 31/12/2026.** F01 a F14, F17, F18 e F20 permanecem pendentes para a fundação. As simulações de falha e colisão usaram objetos fictícios. A consulta ao Security Advisor antecedeu qualquer migração.
+**Execução local em 31/12/2026.** Arquivo `20261231142151_fundacao_seguranca.sql`, SHA-256 `CF8874B041FE0FA2BD9C9605EC5CC5A7BED1DA189F5DA9C2CBC9BF5229E76DDB`. A base Git era `c8588a4` e o arquivo ainda não estava versionado. A aplicação nominal ocorreu uma vez via `psql`, sem registro no histórico da CLI Supabase. O quarto ensaio usou as cópias locais posteriores à carga e não reaplicou a migração.
+
+**Revisão.** O proprietário aprovou os seis blocos após a execução local. A revisão prévia das dependências e permissões por outra pessoa habilitada não foi registrada. Essa conferência independente da versão identificada acima permanece pendente.
 
 | Critério | Resultado comprovado | O que falta ou deve ser preservado |
 | --- | --- | --- |
-| F15 — aprovado localmente | A [reprodução de `ensure_rls`](ambiente-local-recuperacao.md#ensaio-do-gatilho-de-rls) ativou RLS nas seis tabelas criadas por `postgres` em `public`. O resultado se repetiu após reiniciar a instância. | Preservar o gatilho hospedado. Conferir o proprietário efetivo e ativar RLS explicitamente nas futuras tabelas privadas, conforme TEC-06. |
+| F01 a F14 — aprovados localmente | Quatro papéis, cinco esquemas vazios, propriedades e permissões conforme previsto. Os testes confirmaram 30 recusas de criação, direitos iniciais sobre 20 objetos fictícios e filtragem por RLS. | Manter os testes com papéis restritos. As sondas foram revertidas. |
+| F15 — aprovado localmente | A [reprodução de `ensure_rls`](ambiente-local-recuperacao.md#ensaio-do-gatilho-de-rls) ativou RLS nos seis casos em `public`. O comportamento persistiu após a recuperação corrigida e o reinício. | Conferir a definição e os privilégios efetivos da função. Ativar RLS explicitamente nas futuras tabelas privadas, conforme TEC-06. |
 | F16 — aprovado | A [revalidação de 31/12/2026](inventario-supabase.md#revalidação-do-f16) confirmou SEG-01 e SEG-02 no catálogo e SEG-03 no Auth de `nl-gestao-dev` (`disable_signup=true`). | Preservar a restrição de execução da função e o cadastro público fechado. Revalidar antes e depois de eventual aplicação hospedada. |
-| F19 — parcial | O [terceiro ensaio](ambiente-local-recuperacao.md#terceiro-ensaio-com-cópia-externa) validou os pacotes externos fictícios. O [ensaio de privilégios](ambiente-local-recuperacao.md#compatibilidade-de-privilégios) recuperou objetos com `postgres` em dois bancos da mesma instância. | Quando autorizado, restaurar em nova instância isolada os cinco esquemas e quatro papéis técnicos da N&L. Conferir associações, propriedade, privilégios padrão, acessos, dados fictícios, vínculos e arquivos aplicáveis após reinício. |
-| TEC-09 — em aberto | Há evidência de recuperação local e de acesso aos pacotes externos de ensaio. | Antes da aplicação hospedada, confirmar o executor, validar [cópias protegidas](copias-protegidas.md) do estado anterior do destino e concluir as [verificações de Auth, sessões e Storage](ambiente-local-recuperacao.md#pendências-para-a-recuperação). Interromper diante de divergência. |
+| F17 e F18 — aprovados localmente | A falha induzida antes da confirmação reverteu os cinco esquemas e os quatro papéis. As colisões de papel e esquema preservaram os objetos anteriores. | Manter a parada em erro e a conferência em nova sessão. |
+| F19 — atendido para a fundação local com ressalva | O [quarto ensaio](ambiente-local-recuperacao.md#quarto-ensaio-de-restauração) recuperou a estrutura e os acessos em instância nova. Após corrigir as permissões da função de RLS na restauração, as evidências coincidiram antes e depois do reinício. | Manter a correção em recuperações equivalentes. O [terceiro ensaio](ambiente-local-recuperacao.md#terceiro-ensaio-com-cópia-externa) cobriu dados e anexos fictícios. Repetir esse teste com a fundação quando houver dados e arquivos vinculados. |
+| F20 — pendente | O resultado do Security Advisor é anterior à aplicação hospedada. | Comparar com o inventário após eventual aplicação autorizada. |
+| TEC-09 — em aberto | As cópias da fundação testadas eram locais. | Conferir inventário e executor, validar [cópias externas protegidas](copias-protegidas.md) do estado anterior do destino e concluir as [verificações de Auth, revogação de sessões e Storage](ambiente-local-recuperacao.md#pendências-para-a-recuperação). Interromper diante de divergência. |
 
 Usar ambiente isolado para criações de teste, conflitos e falhas simuladas. Após eventual aplicação autorizada, repetir no destino as conferências que só exigem leitura. Registrar ambiente, versão, papel, resultado observado e evidência sem segredos. A inspeção anterior da fase 2.3.5 serve de referência inicial.
 

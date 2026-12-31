@@ -2,7 +2,7 @@
 
 **Decisões aprovadas em 30/12/2026 para adoção gradual · Base documental `0850efb`**
 
-O proprietário aprovou 30 decisões para proteger os backups da N&L. O [terceiro ensaio](ambiente-local-recuperacao.md#terceiro-ensaio-com-cópia-externa) comprovou que é possível recuperar os dados fictícios a partir dos pacotes do Google Drive e da chave do pendrive. A rotina de produção ainda precisa ser implantada e medida.
+O proprietário aprovou 30 decisões para proteger os backups da N&L. O [terceiro ensaio](ambiente-local-recuperacao.md#terceiro-ensaio-com-cópia-externa) recuperou dados fictícios e anexos a partir dos pacotes do Google Drive. Em 31/12/2026, o [quarto ensaio](ambiente-local-recuperacao.md#quarto-ensaio-de-restauração) recuperou a fundação em outra instância usando duas cópias locais cifradas, uma do banco e outra dos papéis sem senhas. O proprietário desbloqueou a identidade protegida no pendrive. Os tamanhos e resumos SHA-256 foram conferidos antes e depois da abertura. Os pacotes da fundação ficaram locais. A rotina de produção ainda precisa ser implantada e medida.
 
 ## BKP — Cópias e continuidade
 
@@ -70,7 +70,8 @@ O age chama a chave privada de identidade. A cifragem usa a chave pública. Para
 
 1. Confirmar ambiente, destinatário, data e origem dos pacotes. Comparar os resumos com uma referência confiável mantida separadamente. Interromper em caso de divergência.
 2. Desbloquear a identidade localmente, conferir o manifesto e extrair somente os itens previstos em área restrita. Manter a origem intacta. Verificar papéis, propriedade e privilégios no destino isolado antes de restaurar os objetos.
-3. Conferir dados, vínculos, anexos, políticas e acessos permitidos e negados. Repetir os testes após reinício. Registrar resultados e falhas sem segredos. Para reabertura futura, seguir o [plano de recuperação](plano-migracoes.md#aplicação-recuperação-e-evolução).
-4. Ao substituir um par, interromper novos usos da chave comprometida, testar a nova e preservar sob acesso restrito as identidades antigas enquanto houver cópias que dependam delas. Rever a exposição dos arquivos anteriores.
+3. Antes de confirmar a carga, comparar as permissões efetivas com a referência de origem. No [quarto ensaio](ambiente-local-recuperacao.md#correção-das-permissões-da-função-de-rls), os arquivos passaram na verificação de integridade, mas a recriação de `public.rls_auto_enable()` concedeu execução a três papéis. Conferir também os privilégios padrão por criador e as concessões diretas. Reverter diante de divergência e validar a correção em ambiente isolado. Os pacotes originais continuam exigindo esse controle em restaurações equivalentes.
+4. Conferir dados, vínculos, anexos, políticas e acessos permitidos e negados. Repetir os testes após reinício. Registrar resultados e falhas sem segredos. Para reabertura futura, seguir o [plano de recuperação](plano-migracoes.md#aplicação-recuperação-e-evolução).
+5. Ao substituir um par, interromper novos usos da chave comprometida, testar a nova e preservar sob acesso restrito as identidades antigas enquanto houver cópias que dependam delas. Rever a exposição dos arquivos anteriores.
 
 As datas são prazos de revisão. O registro das decisões não cria agendamentos nem autoriza alterações no ambiente hospedado. Ver as [pendências de F19 e TEC-09](ambiente-local-recuperacao.md#pendências-para-a-recuperação).

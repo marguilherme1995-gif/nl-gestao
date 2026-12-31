@@ -1,8 +1,8 @@
 # Ambiente local e ensaios de recuperação
 
-**Atualizado em 31/12/2026 · Bases das três restaurações — `644cd94`, `642e3d7` e `0850efb` · Ensaios complementares — `ce64ccb`**
+**Atualizado em 31/12/2026 · Bases dos três primeiros ensaios — `644cd94`, `642e3d7` e `0850efb` · Ensaios complementares — `ce64ccb` · Quarto ensaio — base Git `c8588a4`**
 
-**F15 aprovado localmente, [F16 aprovado no destino](inventario-supabase.md#revalidação-do-f16), F19 parcial e TEC-09 em aberto.** Os três primeiros ensaios recuperaram dados fictícios em PostgreSQL local. O [terceiro](#terceiro-ensaio-com-cópia-externa) usou os pacotes do Google Drive e a chave do pendrive. Os dois ensaios complementares avaliaram a [compatibilidade de privilégios](#compatibilidade-de-privilégios) e o [gatilho de RLS](#ensaio-do-gatilho-de-rls). Nenhuma migração da N&L foi gerada ou aplicada. O Supabase hospedado permaneceu inalterado.
+**F19 atendido para a fundação local com ajuste na restauração. TEC-09 em aberto.** Os três primeiros ensaios recuperaram dados fictícios. O [terceiro](#terceiro-ensaio-com-cópia-externa) usou pacotes externos do Drive. Após os ensaios de [privilégios](#compatibilidade-de-privilégios) e [RLS](#ensaio-do-gatilho-de-rls), a primeira migração foi aplicada somente no laboratório. O [quarto ensaio](#quarto-ensaio-de-restauração) recuperou a fundação a partir de duas cópias locais cifradas. O Supabase hospedado permaneceu inalterado.
 
 ## Ambiente de testes
 
@@ -158,7 +158,7 @@ O Windows inicialmente não reconheceu o pendrive. Após a reconexão, o disposi
 | Falha e colisão | A falha induzida (`22012`) e a colisão de esquema (`42P06`) preservaram o estado anterior. Uma falha durante a herança temporária também reverteu a concessão e a tabela de teste. |
 | Comparação | As 64 linhas de comparação e os 13 resultados de acesso coincidiram na origem, na restauração e após reinício. Em cada rodada, o banco recusou 11 operações (`42501`), a RLS permitiu ao leitor ver apenas uma das duas linhas e a conferência final confirmou a retirada das associações temporárias de teste. |
 
-O teste demonstrou uma forma de recuperar objetos fictícios. A herança temporária precisa de revisão específica para o executor e os proprietários da N&L. A separação da auditoria prevista em TEC-03 continua obrigatória. A imagem local veio sem `ensure_rls` e sem a função associada, o que motivou o ensaio seguinte.
+O teste demonstrou uma forma de recuperar objetos fictícios. No [quarto ensaio](#quarto-ensaio-de-restauração), a recuperação da fundação dispensou a herança temporária e manteve a separação da auditoria prevista em TEC-03. A imagem local veio sem `ensure_rls` e sem a função associada, o que motivou o ensaio seguinte.
 
 ## Ensaio do gatilho de RLS
 
@@ -185,12 +185,43 @@ Cada ensaio usou seu próprio volume novo, sem rede nem portas publicadas, com 1
 
 Em cada pasta restrita, comparar os arquivos com `SHA256SUMS.txt` e consultar `RELATORIO.md`. Para privilégios, comparar `base`, `volta`, `reinicio` e os resultados de acesso. Para F15, comparar os catálogos local e remoto, a matriz e as recusas antes e depois do reinício. A cópia lógica fictícia do teste de privilégios ficou sem cifragem na pasta local. A cópia levou 159 ms e a carga bem-sucedida, 192 ms. Esses tempos não medem o prazo total de recuperação.
 
+## Quarto ensaio de restauração
+
+**31/12/2026 — fundação recuperada em instância nova.** O laboratório de origem permaneceu desligado. O ensaio usou as cópias locais do banco e dos papéis feitas após a [aceitação da primeira migração](primeira-migracao.md#critérios-de-aceitação). O proprietário desbloqueou a identidade protegida no pendrive. Os tamanhos e os resumos SHA-256 coincidiram com as referências antes e depois da abertura. A migração não foi reaplicada.
+
+### Escopo e método
+
+- PostgreSQL 17.12 em contêiner com volume novo, sem rede ou portas publicadas, com 1 CPU e 768 MiB de memória. A identidade da instância diferiu da origem e permaneceu igual após o reinício.
+- A comparação prévia identificou 175 das 187 entradas do banco e 14 papéis já equivalentes na imagem. A restauração preservou esses itens, recriou os quatro papéis técnicos da N&L e recuperou as 12 entradas restantes. Eram cinco esquemas, quatro conjuntos de privilégios padrão, a função de RLS, suas permissões e o gatilho.
+- O executor `postgres` trabalhou sem superusuário e sem assumir `supabase_admin`. Durante a transação, pôde assumir os dois proprietários com `SET` e sem `INHERIT`. Os vínculos temporários foram retirados e conferidos antes da confirmação. Permaneceram apenas as quatro associações administrativas automáticas previstas para os papéis da fundação.
+
+### Correção das permissões da função de RLS
+
+A primeira comparação foi revertida porque o verificador não previa a linha vazia devolvida por `set_config`. Após ajustar a leitura dessa linha, a comparação revelou uma divergência de segurança. A definição de `public.rls_auto_enable()` era idêntica à da origem, mas os privilégios padrão de `postgres` em `public` concediam `EXECUTE` diretamente a `anon`, `authenticated` e `service_role` na criação da função. A revogação de `PUBLIC` presente na cópia deixou as três concessões diretas ativas.
+
+A conferência impediu a confirmação e o catálogo voltou ao estado inicial. Uma transação de teste reproduziu a divergência. Na recuperação corrigida, o executor retirou `EXECUTE` dos três papéis somente nessa função, dentro da transação. A simulação corrigida passou e foi revertida antes da única carga confirmada. As configurações globais, a origem, os pacotes cifrados e o ambiente hospedado permaneceram intactos.
+
+**Controle para repetir a recuperação.** Em restaurações equivalentes, conferir o proprietário, a definição, o gatilho e os privilégios efetivos da função, inclusive os recebidos diretamente ou por `PUBLIC`. Verificar que somente o proprietário consta na lista de permissões da função e que os três papéis não podem executá-la. Repetir o ajuste específico quando o mesmo padrão estiver presente. Reverter e investigar qualquer divergência antes de confirmar. A assinatura da definição, isoladamente, não detecta esse problema.
+
+### Resultados antes e depois do reinício
+
+| Conferência | Resultado observado |
+| --- | --- |
+| Antes da confirmação | Executor e limites da sessão corretos. As 81 linhas da matriz e as duas linhas da referência F15 coincidiram com a origem. |
+| Estrutura e vínculos | Cinco esquemas vazios, quatro papéis sem login e auditoria com proprietário exclusivo. As 35 combinações de acesso aos esquemas e os 28 caminhos entre papéis coincidiram. |
+| Privilégios | As 30 tentativas de criação por não proprietários foram recusadas com `42501` em cada rodada. Os 20 objetos fictícios começaram com direitos exclusivos do dono. |
+| Políticas e gatilho | Nos cinco esquemas com RLS explícita, `authenticated` viu zero linhas sem política e uma com a política de teste. `anon` viu zero. A escrita indevida foi recusada. O gatilho ativou RLS nos seis casos em `public`. As sondas foram revertidas. |
+| Persistência | Oito pares de evidências idênticos. A nova exportação lógica do banco e dos papéis sem senhas coincidiu com a origem nas duas rodadas, preservando a ordem e normalizando quebras de linha e marcadores aleatórios das ferramentas. |
+
+O preparo levou 5,915 s, a carga confirmada 122 ms e o reinício 5,627 s. Os picos de memória do contêiner foram 221,02 MiB e 67,70 MiB, respectivamente antes e depois do reinício, sem falta de memória. A duração da carga exclui a abertura dos pacotes e as demais etapas de recuperação. A área temporária dos pacotes abertos estava ausente após o reinício. O contêiner encerrou com código zero, o volume foi preservado e o Docker Desktop foi encerrado.
+
+**Evidências locais.** Na pasta restrita `D:\NL\ensaio4-fundacao-20261231_1401`, conferir os 42 arquivos com `SHA256SUMS.txt`. Consultar `RELATORIO.md`, `alerta-f15.txt`, `reversao-acl.json` e `precommit.txt` para a divergência e a correção. Comparar `comparacao-inicial.json` e `comparacao-reinicio.json` com as matrizes e recusas das duas rodadas. Manter os pacotes e as evidências fora do Git.
+
 ## Pendências para a recuperação
 
-- **Próximo ensaio local.** Após as autorizações separadas de geração e execução, seguir os [critérios para execução local](primeira-migracao.md#critérios-para-execução-local). Usar uma instância nova sem rede, preservar os volumes anteriores e conferir a presença do gatilho antes dos testes. O resultado do F16 de 31/12/2026 é a referência do ambiente hospedado. O laboratório com apenas PostgreSQL não verifica a configuração do Auth.
-- **F19 — validação parcial.** Repetir a restauração em nova instância isolada com os cinco esquemas e os quatro papéis técnicos da N&L quando disponíveis e autorizados. Comparar associações, proprietários, privilégios padrão e efetivos, acessos, políticas, referências e arquivos aplicáveis antes e depois do reinício. Usar dados fictícios.
-- **TEC-09 — em aberto.** A recuperação externa foi comprovada para os pacotes fictícios. Antes da primeira aplicação hospedada, conferir o inventário do destino, preparar e validar as cópias externas protegidas do estado anterior à mudança, separar banco e arquivos e verificar os privilégios do executor. Interromper diante de divergência.
-- **Operação e chaves.** Confirmar a guarda física e a contingência de acesso com o proprietário. Testar a rotina de cópias, a expiração e as [metas por ambiente](copias-protegidas.md#frequência-e-metas). Ainda falta proteger uma cópia dos dados contra alterações ou mantê-la desconectada. Os três ensaios usaram o mesmo computador.
-- **Ambiente hospedado.** Os ensaios cobriram anexos locais. Antes de qualquer aplicação remota, validar os serviços aplicáveis, incluindo Auth, revogação de sessões e Storage. Reconferir SEG-01 a SEG-03 e comparar o destino com o [inventário do Supabase](inventario-supabase.md).
+- **F19 — atendido para a fundação local com ressalva.** Preservar a conferência das permissões da função na recuperação. O terceiro ensaio cobriu dados e anexos fictícios externos. A fundação recuperada no quarto não tinha tabelas de negócio, anexos ou referências entre eles. Repetir a validação com dados fictícios e arquivos vinculados quando essas estruturas existirem.
+- **TEC-09 — em aberto.** Revalidar o [inventário](inventario-supabase.md), os privilégios e as associações do executor em `nl-gestao-dev`. Preparar e validar cópias externas protegidas do estado anterior do destino, separando banco e arquivos. Conferir a recuperação de papéis, permissões, referências e configurações aplicáveis. Interromper diante de divergências.
+- **Serviços hospedados.** Verificar Auth, revogação de sessões e Storage. As sondas de PostgreSQL não exercitaram esses serviços. O [F16](inventario-supabase.md#revalidação-do-f16) conserva a evidência anterior. Reconferir SEG-01 a SEG-03 antes e depois de eventual aplicação hospedada.
+- **Operação e chaves.** Confirmar a guarda física e a contingência de acesso com o proprietário. Testar a rotina de cópias, a expiração e as [metas por ambiente](copias-protegidas.md#frequência-e-metas). Ainda falta proteger uma cópia dos dados contra alterações ou mantê-la desconectada. Os quatro ensaios usaram o mesmo computador.
 - **Estação de trabalho.** Permanecem pendentes a investigação da falha de driver do Windows, do controlador multimídia e da atualização dos certificados do Secure Boot.
-- **Primeira migração.** F01 a F14, F17, F18 e F20 permanecem pendentes para a fundação. Seguir os [critérios de aceitação](primeira-migracao.md#critérios-de-aceitação) e o [plano de migrações](plano-migracoes.md). A geração e a aplicação exigem autorizações separadas.
+- **Primeira migração.** A revisão independente de dependências e permissões segue pendente. A aplicação hospedada continua bloqueada e exige autorização específica. F20 dependerá da comparação posterior do Security Advisor com o inventário. Ver os [critérios de aceitação](primeira-migracao.md#critérios-de-aceitação) e o [plano de migrações](plano-migracoes.md).

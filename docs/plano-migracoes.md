@@ -1,12 +1,12 @@
 # Plano de migrações da fundação — fase 2.3.1, revisado em 31/12/2026
 
-**Revisão técnica final de 31/12/2026.** O proprietário aprovou [MIG-01 a MIG-10](primeira-migracao.md#recomendações-aprovadas-para-a-primeira-migração) para a etapa 1. O próximo passo possível é a geração de um único arquivo da fundação, mediante autorização específica. A execução local e a aplicação hospedada permanecem sem autorização.
+**Situação em 31/12/2026.** O proprietário aprovou [MIG-01 a MIG-10](primeira-migracao.md#recomendações-aprovadas-para-a-primeira-migração) para a etapa 1. A primeira migração foi gerada, executada e testada somente em laboratório. O [quarto ensaio](ambiente-local-recuperacao.md#quarto-ensaio-de-restauração) atendeu F19 para a fundação local com ajuste nas permissões durante a recuperação. TEC-09 continua em aberto e a aplicação hospedada permanece bloqueada.
 
 **Situação na fase 2.3.3-C, em 29/12/2026.** O [inventário e as correções SEG-01 a SEG-03](inventario-supabase.md) foram verificados em desenvolvimento. Nenhuma migração foi gerada, aplicada ou testada. A aprovação do desenho, a autorização para gerar arquivos e a autorização para aplicá-los são etapas distintas.
 
 **Fase 2.3.4, 29/12/2026.** As [dez decisões aprovadas](../PROJECT.md#fase-234--decisões-aprovadas-em-29122026) entram gradualmente, conforme as dependências abaixo. A primeira entrega planejada se limita à etapa 1. Nenhuma migração foi gerada, aplicada ou testada nesta revisão.
 
-**Preservação das correções.** As intervenções manuais não serão reproduzidas automaticamente pelo histórico de migrações. Antes de avançar em cada ambiente, confirmar o cadastro público fechado no Auth, a ausência de execução por `PUBLIC`, `anon` e `authenticated` na função `public.rls_auto_enable()` e a integridade do gatilho `ensure_rls`. Investigar divergências antes de modificar objetos. Validar o gatilho com tabela de teste em ambiente isolado autorizado e repetir o Security Advisor após mudanças de privilégios.
+**Preservação das correções.** As intervenções manuais não serão reproduzidas automaticamente pelo histórico de migrações. Antes de avançar em cada ambiente, confirmar o cadastro público fechado no Auth, a ausência de execução por `PUBLIC`, `anon`, `authenticated` e `service_role` na função `public.rls_auto_enable()` e a integridade do gatilho `ensure_rls`. Investigar divergências antes de modificar objetos. Validar o gatilho com tabela de teste em ambiente isolado autorizado e repetir o Security Advisor após mudanças de privilégios.
 
 Ler o [modelo](modelagem-banco.md), o [dicionário](dicionario-dados.md) e os [45 cenários de aceitação](matriz-permissoes.md). As etapas abaixo representam dependências lógicas, sem impor um arquivo por etapa.
 
@@ -86,18 +86,20 @@ Registrar também os resultados de T01 a T45 conforme as funcionalidades existir
 
 ### Resultados e próximos passos em 31/12/2026
 
-O [ensaio de privilégios](ambiente-local-recuperacao.md#compatibilidade-de-privilégios) mostrou que `postgres` conseguiu restaurar os objetos fictícios sem assumir `supabase_admin`. A herança temporária ficou restrita à transação de carga. A adoção desse procedimento na fundação depende de revisão dos direitos do executor e da separação entre os proprietários.
+O [ensaio de privilégios](ambiente-local-recuperacao.md#compatibilidade-de-privilégios) usou herança temporária sobre donos fictícios. Na recuperação da fundação, `postgres` assumiu os dois proprietários com `SET` temporário, sem herança e sem assumir `supabase_admin`. A conferência anterior à confirmação verificou a retirada dos vínculos temporários.
 
 **Controles aprovados.** O [F15 passou localmente](ambiente-local-recuperacao.md#ensaio-do-gatilho-de-rls) para tabelas criadas por `postgres` em `public`. Manter a ativação explícita de RLS nas tabelas privadas. O [F16 foi aprovado no destino](inventario-supabase.md#revalidação-do-f16) após a confirmação de SEG-01, SEG-02 e SEG-03 em 31/12/2026.
 
-| Etapa | Condição para avançar | Resultado esperado |
+| Etapa | Situação | Resultado ou condição para avançar |
 | --- | --- | --- |
-| [Geração](primeira-migracao.md#critérios-para-geração) | Autorização de geração e conferência da versão e do escopo. | Um arquivo pronto para revisão, sem execução. |
-| [Execução exclusivamente local](primeira-migracao.md#critérios-para-execução-local) | Revisão do arquivo, autorização de execução local, instância nova isolada, cópia inicial protegida e controle transacional conferido. | Evidências de F01 a F14, repetição do F15 e simulações de falha e colisão com a fundação para F17 e F18. |
-| Quarto ensaio de restauração | Fundação disponível e ensaio autorizado. | Para concluir F19, recuperar os cinco esquemas e quatro papéis técnicos em outra instância nova. Comparar propriedade, associações, privilégios, dados fictícios e arquivos aplicáveis após reiniciar. |
-| Aplicação hospedada — bloqueada | Concluir F19 e TEC-09, revisar as [pendências de recuperação](ambiente-local-recuperacao.md#pendências-para-a-recuperação) e obter autorização própria. | Somente após eventual aplicação, repetir as conferências de leitura, incluindo F16, e comparar o Security Advisor com o inventário para F20. |
+| [Geração](primeira-migracao.md#critérios-para-geração) | Concluída com autorização própria | Um arquivo da fundação. A versão executada está identificada pelo SHA-256 nos [critérios de aceitação](primeira-migracao.md#critérios-de-aceitação). |
+| [Execução exclusivamente local](primeira-migracao.md#critérios-para-execução-local) | Concluída com ressalva de revisão | F01 a F15, F17 e F18 passaram. O proprietário aprovou os seis blocos após a execução. A revisão prévia por outra pessoa habilitada não foi registrada e permanece pendente. |
+| [Quarto ensaio](ambiente-local-recuperacao.md#quarto-ensaio-de-restauração) | F19 atendido para a fundação local com ajuste | Os cinco esquemas vazios e quatro papéis foram recuperados. Permissões e exportação lógica coincidiram com a origem após reiniciar. Repetir a validação com dados e arquivos vinculados quando existirem. |
+| Aplicação hospedada | Bloqueada | Concluir a revisão independente e TEC-09, conferir as [pendências de recuperação](ambiente-local-recuperacao.md#pendências-para-a-recuperação) e obter autorização específica. Após eventual aplicação, repetir F16 e comparar o Security Advisor com o inventário para F20. |
 
-Para TEC-09, revalidar o inventário e o executor, preparar e validar as cópias externas protegidas do estado anterior de `nl-gestao-dev` e verificar Auth, revogação de sessões e Storage conforme aplicável. Registrar limitações e interromper diante de divergências.
+**TEC-09.** Revalidar o inventário e os privilégios do executor, preparar e validar cópias externas protegidas do estado anterior de `nl-gestao-dev` e verificar Auth, revogação de sessões e Storage conforme aplicável. Conferir também a recuperação dos vínculos entre o banco e os arquivos. Registrar limitações e interromper diante de divergências.
+
+**Antes de confirmar uma restauração.** Comparar os privilégios efetivos de `public.rls_auto_enable()` com a origem. A recuperação local exigiu retirar concessões diretas de execução aos três papéis de cliente, além de conferir `PUBLIC`. Aplicar o [controle de recuperação](ambiente-local-recuperacao.md#correção-das-permissões-da-função-de-rls) em restaurações equivalentes. A correção não integra a migração nem modificou os pacotes.
 
 ## Aplicação, recuperação e evolução
 

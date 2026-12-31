@@ -214,9 +214,15 @@ No [ensaio de privilégios](docs/ambiente-local-recuperacao.md#compatibilidade-d
 
 **F16 aprovado em `nl-gestao-dev`.** A [revalidação somente em leitura](docs/inventario-supabase.md#revalidação-do-f16) confirmou que `anon` e `authenticated` continuam sem permissão para executar `public.rls_auto_enable()` e que o cadastro público permanece fechado. O gatilho está ativo e o Security Advisor não apontou alertas.
 
-O proprietário aprovou [MIG-01 a MIG-10](docs/primeira-migracao.md#recomendações-aprovadas-para-a-primeira-migração). O plano está pronto para a geração de um único arquivo da fundação, mediante autorização específica. A [execução exclusivamente local](docs/primeira-migracao.md#critérios-para-execução-local) exige revisão do arquivo e autorização própria. Nenhuma migração foi gerada ou executada nesta revisão.
+O proprietário aprovou [MIG-01 a MIG-10](docs/primeira-migracao.md#recomendações-aprovadas-para-a-primeira-migração). A geração e a execução local da primeira migração receberam autorizações separadas.
 
-**F19 parcial e TEC-09 em aberto.** A aplicação hospedada continua bloqueada. Falta recuperar a fundação em nova instância, validar as cópias protegidas do destino, conferir o executor e os serviços aplicáveis e obter autorização específica. Ver os [critérios de aceitação](docs/primeira-migracao.md#critérios-de-aceitação).
+### Fundação local e quarto ensaio de restauração — 31/12/2026
+
+A [execução local](docs/primeira-migracao.md#critérios-de-aceitação) criou cinco esquemas vazios e quatro papéis técnicos. O proprietário conferiu e aprovou os seis blocos após a execução. A revisão de dependências e permissões por outra pessoa habilitada, prevista antes da execução, continua pendente.
+
+**F19 atendido para a fundação local, com ressalva.** O [quarto ensaio](docs/ambiente-local-recuperacao.md#quarto-ensaio-de-restauração) recuperou a fundação em outra instância isolada. A carga inicial concedeu execução indevida da função de RLS a três papéis. O verificador interrompeu a carga antes da confirmação. O ajuste ficou restrito à restauração local. Permissões, estrutura e testes de acesso coincidiram com a origem após o reinício. A fundação ainda não contém dados de negócio ou anexos.
+
+**TEC-09 em aberto.** A aplicação em `nl-gestao-dev` segue bloqueada. Faltam a revisão independente, a conferência do inventário e do executor, a validação das cópias protegidas do destino e as verificações de Auth, revogação de sessões e Storage. A aplicação hospedada requer autorização específica. Ver [pendências de recuperação](docs/ambiente-local-recuperacao.md#pendências-para-a-recuperação).
 
 ### Pendências e riscos
 
