@@ -210,7 +210,13 @@ No [ensaio de privilégios](docs/ambiente-local-recuperacao.md#compatibilidade-d
 
 **F15 aprovado localmente.** A reprodução do gatilho `ensure_rls` ativou a segurança por linha nas seis tabelas criadas por `postgres` em `public`. As futuras tabelas privadas exigem ativação explícita. No `nl-gestao-dev`, a conferência foi somente de leitura.
 
-**F16 e F19 parciais. TEC-09 em aberto.** Falta reconferir o cadastro público fechado no Auth, recuperar a fundação da N&L em nova instância e validar o executor, os serviços aplicáveis e as cópias protegidas do destino. Os [critérios de aceitação](docs/primeira-migracao.md#critérios-de-aceitação) detalham o que ainda depende de ensaio. Gerar e aplicar migrações exigem autorizações separadas.
+### Revisão técnica final da primeira migração — 31/12/2026
+
+**F16 aprovado em `nl-gestao-dev`.** A [revalidação somente em leitura](docs/inventario-supabase.md#revalidação-do-f16) confirmou que `anon` e `authenticated` continuam sem permissão para executar `public.rls_auto_enable()` e que o cadastro público permanece fechado. O gatilho está ativo e o Security Advisor não apontou alertas.
+
+O proprietário aprovou [MIG-01 a MIG-10](docs/primeira-migracao.md#recomendações-aprovadas-para-a-primeira-migração). O plano está pronto para a geração de um único arquivo da fundação, mediante autorização específica. A [execução exclusivamente local](docs/primeira-migracao.md#critérios-para-execução-local) exige revisão do arquivo e autorização própria. Nenhuma migração foi gerada ou executada nesta revisão.
+
+**F19 parcial e TEC-09 em aberto.** A aplicação hospedada continua bloqueada. Falta recuperar a fundação em nova instância, validar as cópias protegidas do destino, conferir o executor e os serviços aplicáveis e obter autorização específica. Ver os [critérios de aceitação](docs/primeira-migracao.md#critérios-de-aceitação).
 
 ### Pendências e riscos
 

@@ -71,9 +71,23 @@ O catálogo de `nl-gestao-dev` foi consultado somente em leitura, antes e depois
 | --- | --- |
 | Gatilho | `ensure_rls` ativo para os três comandos registrados em 29/12. `postgres` é proprietário do gatilho e de `public.rls_auto_enable()`. A função usa `SECURITY DEFINER` e caminho de busca `pg_catalog, pg_temp`. |
 | SEG-01 e SEG-02 | `PUBLIC` sem concessão de execução. `anon`, `authenticated` e `service_role` sem execução efetiva. `postgres` manteve a execução. |
-| SEG-03 | O ensaio não consultou o Auth. A última confirmação do cadastro público fechado ocorreu em 29/12/2026. Reconferir esse controle para concluir F16. |
+| SEG-03 | O ensaio de F15 não consultou o Auth. A conferência do cadastro público ocorreu na [revalidação do F16](#revalidação-do-f16). |
 
 **Limite da evidência.** F15 foi aprovado na reprodução local para criações por `postgres`. As seis tabelas de teste foram criadas apenas no laboratório. A imagem local de mesma versão veio sem o gatilho e a função. Em outra instância, comparar os objetos e seus proprietários antes de contar com a ativação automática.
+
+## Revalidação do F16
+
+**Aprovado em 31/12/2026 às 10h34 (UTC−03:00) em `nl-gestao-dev`.** A verificação usou somente leituras do catálogo, das configurações públicas do Auth e do Security Advisor. Nenhuma conta foi criada e nenhuma configuração foi alterada.
+
+| Controle | Evidência da revalidação |
+| --- | --- |
+| SEG-01 | `anon` continuou sem permissão efetiva de execução de `public.rls_auto_enable()`. |
+| SEG-02 | `authenticated` continuou sem permissão efetiva de execução da mesma função. |
+| SEG-03 | A consulta a `/auth/v1/settings` retornou HTTP 200 e `disable_signup=true`. O cadastro público permanecia desativado. A confirmação de e-mail continuava exigida (`mailer_autoconfirm=false`) e o login anônimo permanecia desligado (`anonymous_users=false`). |
+
+O catálogo confirmou a execução pelo proprietário `postgres`, sem concessão a `PUBLIC` ou a outros papéis. `service_role` também não tinha execução efetiva. O gatilho `ensure_rls` permanecia ativo para os três comandos e a definição da função coincidia com a referência do F15.
+
+O Security Advisor não apontou alertas. Esse resultado serve de referência anterior à migração. F20 exige uma comparação posterior à aplicação. Repetir a conferência dos controles antes e depois de eventual aplicação hospedada autorizada.
 
 ## Antes das primeiras migrações
 

@@ -1,4 +1,6 @@
-# Plano de migrações da fundação — fase 2.3.1, revisado em 29/12/2026
+# Plano de migrações da fundação — fase 2.3.1, revisado em 31/12/2026
+
+**Revisão técnica final de 31/12/2026.** O proprietário aprovou [MIG-01 a MIG-10](primeira-migracao.md#recomendações-aprovadas-para-a-primeira-migração) para a etapa 1. O próximo passo possível é a geração de um único arquivo da fundação, mediante autorização específica. A execução local e a aplicação hospedada permanecem sem autorização.
 
 **Situação na fase 2.3.3-C, em 29/12/2026.** O [inventário e as correções SEG-01 a SEG-03](inventario-supabase.md) foram verificados em desenvolvimento. Nenhuma migração foi gerada, aplicada ou testada. A aprovação do desenho, a autorização para gerar arquivos e a autorização para aplicá-los são etapas distintas.
 
@@ -78,7 +80,7 @@ Os casos D01 a D12 serão ensaiados com dados sintéticos em ambiente isolado. P
 
 Registrar também os resultados de T01 a T45 conforme as funcionalidades existirem. Identificar o que depende de módulos futuros como pendente, sem declarar aprovação por ausência da superfície.
 
-**Condição anterior à primeira aplicação (decisão 10).** Fazer backup externo protegido, fora do Git, com cópias separadas de banco e arquivos. Ensaiar a restauração local em ambiente isolado com dados fictícios. Conferir permissões, integridade e referências entre banco e arquivos. Interromper diante de divergências. Registrar resultados sem segredos e obter autorização de aplicação. Avaliar o plano Pro antes da produção.
+**Condição anterior à primeira aplicação hospedada (decisão 10 e TEC-09).** Fazer backup externo protegido, fora do Git, com cópias separadas de banco e arquivos. Ensaiar a restauração local em ambiente isolado com dados fictícios. Conferir permissões, integridade e referências entre banco e arquivos. Interromper diante de divergências. Registrar resultados sem segredos e obter autorização de aplicação. Avaliar o plano Pro antes da produção.
 
 **Avanço em 30/12/2026.** Após os dois ensaios com cópias locais, o [terceiro ensaio](ambiente-local-recuperacao.md#terceiro-ensaio-com-cópia-externa) confirmou a recuperação em nova instância isolada usando os pacotes cifrados do Drive e a chave do pendrive. Os dados fictícios, arquivos, papéis e acessos coincidiram com as referências após reiniciar. A restauração de papéis e proprietários exigiu privilégios administrativos locais.
 
@@ -86,9 +88,16 @@ Registrar também os resultados de T01 a T45 conforme as funcionalidades existir
 
 O [ensaio de privilégios](ambiente-local-recuperacao.md#compatibilidade-de-privilégios) mostrou que `postgres` conseguiu restaurar os objetos fictícios sem assumir `supabase_admin`. A herança temporária ficou restrita à transação de carga. A adoção desse procedimento na fundação depende de revisão dos direitos do executor e da separação entre os proprietários.
 
-1. **Preservar F15 e completar F16.** O [ensaio local do gatilho](ambiente-local-recuperacao.md#ensaio-do-gatilho-de-rls) passou para `postgres` em `public`. Manter a ativação explícita de RLS nas tabelas privadas. A leitura do destino reconfirmou SEG-01 e SEG-02. Falta reconferir SEG-03 no Auth.
-2. **Completar F19 quando a fundação estiver disponível e autorizada.** Recuperar os cinco esquemas e quatro papéis técnicos em nova instância isolada e comparar propriedade, associações, privilégios, dados fictícios e arquivos aplicáveis após reiniciar. Repetir as simulações de falha e colisão com a própria fundação para F17 e F18.
-3. **Concluir TEC-09 antes da primeira aplicação hospedada.** Revalidar o inventário e o executor. Preparar e validar cópias externas protegidas do estado anterior de `nl-gestao-dev`, com banco e arquivos separados. Conferir a recuperação de Auth, a revogação de sessões e o Storage conforme aplicável. Registrar limitações e interromper diante de divergências. Consultar as [pendências de recuperação](ambiente-local-recuperacao.md#pendências-para-a-recuperação).
+**Controles aprovados.** O [F15 passou localmente](ambiente-local-recuperacao.md#ensaio-do-gatilho-de-rls) para tabelas criadas por `postgres` em `public`. Manter a ativação explícita de RLS nas tabelas privadas. O [F16 foi aprovado no destino](inventario-supabase.md#revalidação-do-f16) após a confirmação de SEG-01, SEG-02 e SEG-03 em 31/12/2026.
+
+| Etapa | Condição para avançar | Resultado esperado |
+| --- | --- | --- |
+| [Geração](primeira-migracao.md#critérios-para-geração) | Autorização de geração e conferência da versão e do escopo. | Um arquivo pronto para revisão, sem execução. |
+| [Execução exclusivamente local](primeira-migracao.md#critérios-para-execução-local) | Revisão do arquivo, autorização de execução local, instância nova isolada, cópia inicial protegida e controle transacional conferido. | Evidências de F01 a F14, repetição do F15 e simulações de falha e colisão com a fundação para F17 e F18. |
+| Quarto ensaio de restauração | Fundação disponível e ensaio autorizado. | Para concluir F19, recuperar os cinco esquemas e quatro papéis técnicos em outra instância nova. Comparar propriedade, associações, privilégios, dados fictícios e arquivos aplicáveis após reiniciar. |
+| Aplicação hospedada — bloqueada | Concluir F19 e TEC-09, revisar as [pendências de recuperação](ambiente-local-recuperacao.md#pendências-para-a-recuperação) e obter autorização própria. | Somente após eventual aplicação, repetir as conferências de leitura, incluindo F16, e comparar o Security Advisor com o inventário para F20. |
+
+Para TEC-09, revalidar o inventário e o executor, preparar e validar as cópias externas protegidas do estado anterior de `nl-gestao-dev` e verificar Auth, revogação de sessões e Storage conforme aplicável. Registrar limitações e interromper diante de divergências.
 
 ## Aplicação, recuperação e evolução
 

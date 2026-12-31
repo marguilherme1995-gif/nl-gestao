@@ -2,7 +2,7 @@
 
 **Atualizado em 31/12/2026 · Bases das três restaurações — `644cd94`, `642e3d7` e `0850efb` · Ensaios complementares — `ce64ccb`**
 
-**F15 aprovado localmente, F16 e F19 parciais, TEC-09 em aberto.** Os três primeiros ensaios recuperaram dados fictícios em PostgreSQL local. O [terceiro](#terceiro-ensaio-com-cópia-externa) usou os pacotes do Google Drive e a chave do pendrive. Os dois ensaios complementares avaliaram a [compatibilidade de privilégios](#compatibilidade-de-privilégios) e o [gatilho de RLS](#ensaio-do-gatilho-de-rls). Nenhuma migração da N&L foi gerada ou aplicada. O Supabase hospedado permaneceu inalterado.
+**F15 aprovado localmente, [F16 aprovado no destino](inventario-supabase.md#revalidação-do-f16), F19 parcial e TEC-09 em aberto.** Os três primeiros ensaios recuperaram dados fictícios em PostgreSQL local. O [terceiro](#terceiro-ensaio-com-cópia-externa) usou os pacotes do Google Drive e a chave do pendrive. Os dois ensaios complementares avaliaram a [compatibilidade de privilégios](#compatibilidade-de-privilégios) e o [gatilho de RLS](#ensaio-do-gatilho-de-rls). Nenhuma migração da N&L foi gerada ou aplicada. O Supabase hospedado permaneceu inalterado.
 
 ## Ambiente de testes
 
@@ -187,7 +187,7 @@ Em cada pasta restrita, comparar os arquivos com `SHA256SUMS.txt` e consultar `R
 
 ## Pendências para a recuperação
 
-- **F16 — validação parcial.** SEG-01 e SEG-02 foram reconferidos em 31/12/2026. Confirmar no Auth de `nl-gestao-dev` que o cadastro público continua desativado (SEG-03). A última confirmação é de 29/12/2026.
+- **Próximo ensaio local.** Após as autorizações separadas de geração e execução, seguir os [critérios para execução local](primeira-migracao.md#critérios-para-execução-local). Usar uma instância nova sem rede, preservar os volumes anteriores e conferir a presença do gatilho antes dos testes. O resultado do F16 de 31/12/2026 é a referência do ambiente hospedado. O laboratório com apenas PostgreSQL não verifica a configuração do Auth.
 - **F19 — validação parcial.** Repetir a restauração em nova instância isolada com os cinco esquemas e os quatro papéis técnicos da N&L quando disponíveis e autorizados. Comparar associações, proprietários, privilégios padrão e efetivos, acessos, políticas, referências e arquivos aplicáveis antes e depois do reinício. Usar dados fictícios.
 - **TEC-09 — em aberto.** A recuperação externa foi comprovada para os pacotes fictícios. Antes da primeira aplicação hospedada, conferir o inventário do destino, preparar e validar as cópias externas protegidas do estado anterior à mudança, separar banco e arquivos e verificar os privilégios do executor. Interromper diante de divergência.
 - **Operação e chaves.** Confirmar a guarda física e a contingência de acesso com o proprietário. Testar a rotina de cópias, a expiração e as [metas por ambiente](copias-protegidas.md#frequência-e-metas). Ainda falta proteger uma cópia dos dados contra alterações ou mantê-la desconectada. Os três ensaios usaram o mesmo computador.
